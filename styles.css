@@ -75,23 +75,25 @@ body {
 
 
 @keyframes disappear {
-    0% {
-        transform: scale(1);
-        opacity: 1;
-    }
-
-    45% {
-        transform: scale(0.4);
-        opacity: 1;
-    }
-
-    60% {
-        transform: scale(0.1);
-        opacity: 1;
-    }
-
-    100% {
-        transform: scale(0);
-        opacity: 0;
-    }
+    0% { transform: scale(1); opacity: 1; }
+    5% { transform: scale(0.933); opacity: 1; }
+    10% { transform: scale(0.867); opacity: 1; }
+    15% { transform: scale(0.8); opacity: 1; }
+    20% { transform: scale(0.733); opacity: 1; }
+    25% { transform: scale(0.667); opacity: 1; }
+    30% { transform: scale(0.6); opacity: 1; }
+    35% { transform: scale(0.533); opacity: 1; }
+    40% { transform: scale(0.467); opacity: 1; }
+    45% { transform: scale(0.4); opacity: 1; }
+    50% { transform: scale(0.3); opacity: 1; }
+    55% { transform: scale(0.2); opacity: 1; }
+    60% { transform: scale(0.1); opacity: 1; }
+    65% { transform: scale(0.088); opacity: 0.875; }
+    70% { transform: scale(0.075); opacity: 0.75; }
+    75% { transform: scale(0.063); opacity: 0.625; }
+    80% { transform: scale(0.05); opacity: 0.5; }
+    85% { transform: scale(0.038); opacity: 0.375; }
+    90% { transform: scale(0.025); opacity: 0.25; }
+    95% { transform: scale(0.013); opacity: 0.125; }
+    100% { transform: scale(0); opacity: 0; }
 }
