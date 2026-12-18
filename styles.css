@@ -19,7 +19,7 @@ body {
     width: 100%;
     height: 100%;
     object-fit: cover;
-    animation: startup 0.5s forwards; 
+    animation: startup 5s forwards; 
 }
 
 #main {
@@ -107,3 +107,20 @@ body {
     100% { transform: scale(0); opacity: 0; }
 }
 
+button {
+    font-size: 3.5rem;
+    background: transparent;
+    margin: 20px;
+    color: white;
+    cursor: pointer;
+    transition: transform 0.5s ease-in-out;
+    border-radius:10px;
+    width: 95%;
+}
+
+button:hover {
+    color:rgba(0, 255, 229, 0.552);
+    transform: translateY(-25px);
+    background-color: #080808;
+    border-radius: 30px;
+}
