@@ -12,3 +12,16 @@ button {
 #back:hover {
     background-color: #ffd000df;
 }
+
+h1 {
+    text-align: center;
+    font-size: 3rem;
+    position: relative;
+}
+
+.header {
+    text-align: center;
+    position: relative;
+    margin-bottom:0;
+    top: -60px;
+}
