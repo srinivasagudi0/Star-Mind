@@ -16,7 +16,23 @@ def check_health():
         print(f"Health check failed: {e}")
         return False
 
+def detect_models():
+    # Detect installed AI models
+    try:
+        models = ollama.list_models()
+        if not models:
+            print("No models detected.")
+            return []
+        return models
+    except Exception as e:
+        print(f"Model detection failed: {e}")
+        return []
+
 def intelligence(prompt):
+    models = detect_models()
+    if not models:
+        yield "Error: No AI models detected. Please ensure Ollama is running and models are installed."
+        return
     check = check_health()
     if not check:
         yield "Error: Ollama API is not reachable or the model is unavailable."
