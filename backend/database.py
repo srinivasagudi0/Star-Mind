@@ -17,3 +17,19 @@ def init_preferences_db():
     ''')
     conn.commit()
     conn.close()
+
+def get_preferences():
+    conn = sqlite3.connect('starmind.db')
+    c = conn.cursor()
+    c.execute('SELECT username, assistant_name, assistant_personality, model FROM preferences WHERE id = 1;')
+    row = c.fetchone()
+    conn.close()
+    if row:
+        return {
+            'username': row[0],
+            'assistant_name': row[1],
+            'assistant_personality': row[2],
+            'model': row[3]
+        }
+    else:
+        return None
