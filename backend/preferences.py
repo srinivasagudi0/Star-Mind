@@ -6,3 +6,5 @@ preferences are:
 - Assistant Personality
 - model (used to answer questions)
 """
+
+import sqlite3
