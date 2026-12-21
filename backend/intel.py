@@ -1,6 +1,26 @@
 import ollama
 
+def check_health():
+    # Check if the Ollama API is reachable and the model is available
+    try:
+        response = ollama.chat(
+            model="qwen2.5",
+            messages=[
+                {"role": "system", "content": "You are STAR MIND."},
+                {"role": "user", "content": "Health check"}
+            ],
+            stream=False
+        )
+        return True
+    except Exception as e:
+        print(f"Health check failed: {e}")
+        return False
+
 def intelligence(prompt):
+    check = check_health()
+    if not check:
+        yield "Error: Ollama API is not reachable or the model is unavailable."
+        return
     response = ollama.chat(
         model="qwen2.5",
         messages=[
