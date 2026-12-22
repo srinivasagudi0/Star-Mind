@@ -86,3 +86,17 @@ async function sendMessage() {
         sending = false;
     }
 }
+
+document.getElementById("new-chat")
+    .addEventListener("click", newConversation);
+
+document.getElementById("send-button")
+    .addEventListener("click", sendMessage);
+
+input.addEventListener("keydown", event => {
+    if (event.key === "Enter") {
+        sendMessage();
+    }
+});
+
+loadConversations();
