@@ -47,6 +47,13 @@ def get_preferences():
         return None
 
 def update_preferences(username, assistant_name, assistant_personality, model):
+    # check if the old preferences are the same as the new ones, if so, do not update
+    old_preferences = get_preferences()
+    if (old_preferences['username'] == username and
+        old_preferences['assistant_name'] == assistant_name and
+        old_preferences['assistant_personality'] == assistant_personality and
+        old_preferences['model'] == model):
+        return  "Preferences are updated successfully" # just lie
     conn = sqlite3.connect(DB_PATH)
     c = conn.cursor()
     c.execute('''
@@ -56,3 +63,4 @@ def update_preferences(username, assistant_name, assistant_personality, model):
     ''', (username, assistant_name, assistant_personality, model))
     conn.commit()
     conn.close()
+    return "Preferences updated successfully"
