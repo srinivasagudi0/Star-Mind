@@ -87,3 +87,14 @@ def update_preferences(username, assistant_name, assistant_personality, model):
     conn.commit()
     conn.close()
     return "Preferences updated successfully"
+
+
+
+def create_new_conversation(title='New Conversation'):
+    conn = sqlite3.connectx(DB_PATH)
+    c = conn.cursor()
+    c.execute('INSERT INTO conversations (title) VALUES (?)', (title,))
+    conversation_id = c.lastrowid
+    conn.commit()
+    conn.close()
+    return conversation_id
