@@ -63,7 +63,7 @@ def new_conversation():
 @app.route("/conversations/<int:conversation_id>")
 def load_conversation(conversation_id):
     conversation = get_conversation(conversation_id)
-    if not conversation:
+    if not conversation["conversation"]:
         return jsonify({"error": "Conversation not found"}), 404
     return jsonify(conversation), 200
 

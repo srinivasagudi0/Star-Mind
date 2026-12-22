@@ -20,11 +20,12 @@ def check_health():
 def detect_models(model):
     # Detect installed AI models, and see if preferred model is there.
     try:
-        models = ollama.list_models()
+        models = ollama.list().models
         if not models:
             print("No models detected.")
             return False
-        if model in models:
+        if any(m.model == model or m.model == model + ":latest"
+               for m in models):
             return True
         else:
             print(f"Preferred model '{model}' not found. Available models: {models}")
@@ -34,11 +35,8 @@ def detect_models(model):
         return False
 
 def intelligence(prompt, conversation_id):
-    if not check_health(preferences['model']):
-        yield "Error: Ollama API is not reachable or the model is not available."
-        return
     preferences = get_preferences()
-    history = get_conversation(conversation_id)
+    history = get_conversation(conversation_id)["messages"]
 
     messages = [
         {
@@ -77,10 +75,3 @@ def intelligence(prompt, conversation_id):
     for chunk in response:
         yield chunk["message"]["content"]
 
-
-if __name__ == "__main__":
-    prompt = "What is the capital of France?"
-    for chunk in intelligence(prompt):
-        print(chunk, end="")
-
-    print()

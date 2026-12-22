@@ -22,7 +22,7 @@ async function newConversation() {
 
     const data = await response.json();
 
-    currentConversation = data.id;
+    currentConversation = data.conversation_id;
     output.replaceChildren();
 
     await loadConversations();
@@ -42,7 +42,7 @@ async function openConversation(id) {
     currentConversation = id;
     output.replaceChildren();
 
-    for (const entry of history) {
+    for (const entry of history.messages) {
         displayMessage("User", entry.user_message);
         displayMessage("Assistant", entry.assistant_response);
     }
@@ -98,5 +98,36 @@ input.addEventListener("keydown", event => {
         sendMessage();
     }
 });
+
+function displayMessage(role, content) {
+    const message = document.createElement("div");
+    message.className = role;
+    message.textContent = `${role}: ${content}`;
+    output.appendChild(message);
+}
+
+async function loadConversations() {
+    const response = await fetch(`${API}/conversations`);
+
+    if (!response.ok) {
+        throw new Error("Failed to load conversations");
+    }
+
+    const conversations = await response.json();
+
+    chats.replaceChildren();
+
+    for (const conversation of conversations) {
+        const button = document.createElement("button");
+
+        button.textContent =
+            `${conversation.title} #${conversation.id}`;
+
+        button.onclick = () =>
+            openConversation(conversation.id);
+
+        chats.appendChild(button);
+    }
+}
 
 loadConversations();
