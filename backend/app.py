@@ -1,6 +1,10 @@
 from flask import Flask, jsonify, request
 from database import get_preferences as gp, init_preferences_db, update_preferences as up
 from flask_cors import CORS
+from database import create_new_conversation, save_message, get_all_conversations, get_conversation
+
+
+from intel import intelligence
 
 app = Flask(__name__)
 CORS(app, origins=["http://localhost:3000"])
@@ -44,6 +48,21 @@ def change_preferences():
 
     up(username, assistant_name, assistant_personality, model)
     return jsonify({"message": "Preferences updated successfully"}), 200
+
+@app.route("/conversations")
+def list_convversation():
+    return jsonify(get_all_conversations())
+
+@app.route("/conversations/new", mehthods=["POST"])
+def new_conversation():
+    data = request.get_json()
+    title = data.get("title", "New Conversation")
+    conversation_id = create_new_conversation(title)
+    return jsonify({"conversation_id": conversation_id}), 201
+
+
+
+
 
 if __name__ == "__main__":
     app.run(debug=True)
