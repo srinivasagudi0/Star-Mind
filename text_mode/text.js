@@ -47,3 +47,42 @@ async function openConversation(id) {
         displayMessage("Assistant", entry.assistant_response);
     }
 }
+
+async function sendMessage() {
+    const message = input.value.trim();
+
+    if (!message || sending) return;
+
+    try {
+        if (currentConversation === null) {
+            await newConversation();
+        }
+
+        sending = true;
+
+        displayMessage("User", message);
+        input.value = "";
+
+        const response = await fetch(`${API}/chat`, {
+            method: "POST",
+            headers: {"Content-Type": "application/json"},
+            body: JSON.stringify({
+                conversation_id: currentConversation,
+                message: message
+            })
+        });
+
+        const data = await response.json();
+
+        if (!response.ok) {
+            throw new Error(data.error);
+        }
+
+        displayMessage("Assistant", data.response);
+
+    } catch (error) {
+        displayMessage("Error", error.message);
+    } finally {
+        sending = false;
+    }
+}
