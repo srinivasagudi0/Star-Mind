@@ -1,3 +1,22 @@
 h1 {
-    color: red;
+    color: rgb(64, 255, 0);
+    text-align: center;
+    font-size: 6rem;
+    position: relative;
+    margin: 0;
+}
+
+body {
+    min-height: 100vh;
+    background-color: black;
+}
+
+button {
+    cursor: pointer;
+    transition: 0.3s ease;
+    margin: 10px;
+}
+
+button:hover {
+    transform: translateY(-5px);
 }

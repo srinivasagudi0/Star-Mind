@@ -7,7 +7,7 @@ from database import create_new_conversation, save_message, get_all_conversation
 from intel import intelligence
 
 app = Flask(__name__)
-CORS(app, origins=["http://localhost:3000"])
+CORS(app, origins=["http://localhost:3000", "http://127.0.0.1:3000"])
 init_preferences_db()  # Initialize the preferences database on startup
 
 
