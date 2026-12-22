@@ -8,9 +8,12 @@ preferences are:
 """
 
 import sqlite3
+from pathlib import Path
+
+DB_PATH = Path(__file__).resolve().parent / "starmind.db"
 
 def init_preferences_db():
-    conn = sqlite3.connect('starmind.db')
+    conn = sqlite3.connect(DB_PATH)
     c = conn.cursor()
     c.execute('''
         CREATE TABLE IF NOT EXISTS preferences (
@@ -28,7 +31,7 @@ def init_preferences_db():
     conn.close()
 
 def get_preferences():
-    conn = sqlite3.connect('starmind.db')
+    conn = sqlite3.connect(DB_PATH)
     c = conn.cursor()
     c.execute('SELECT username, assistant_name, assistant_personality, model FROM preferences WHERE id = 1;')
     row = c.fetchone()
@@ -42,3 +45,14 @@ def get_preferences():
         }
     else:
         return None
+
+def update_preferences(username, assistant_name, assistant_personality, model):
+    conn = sqlite3.connect(DB_PATH)
+    c = conn.cursor()
+    c.execute('''
+        UPDATE preferences
+        SET username = ?, assistant_name = ?, assistant_personality = ?, model = ?
+        WHERE id = 1;
+    ''', (username, assistant_name, assistant_personality, model))
+    conn.commit()
+    conn.close()

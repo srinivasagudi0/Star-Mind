@@ -1,5 +1,5 @@
-from flask import Flask, jsonify
-from database import get_preferences as gp, init_preferences_db
+from flask import Flask, jsonify, request
+from database import get_preferences as gp, init_preferences_db, update_preferences as up
 from flask_cors import CORS
 
 app = Flask(__name__)
@@ -29,6 +29,21 @@ def get_preferences():
         "assistant_personality": assistant_personality,
         "model": model
     }), 200
+
+
+@app.route("/preferences/update", methods=["POST"])
+def change_preferences():
+    data = request.json
+    username = data.get("username")
+    assistant_name = data.get("assistant_name")
+    assistant_personality = data.get("assistant_personality")
+    model = data.get("model")
+
+    if not all([username, assistant_name, assistant_personality, model]): # wouldnt come here at all, but just in case
+        return jsonify({"error": "All fields are required"}), 400
+
+    up(username, assistant_name, assistant_personality, model)
+    return jsonify({"message": "Preferences updated successfully"}), 200
 
 if __name__ == "__main__":
     app.run(debug=True)
