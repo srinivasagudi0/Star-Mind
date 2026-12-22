@@ -15,6 +15,7 @@ DB_PATH = Path(__file__).resolve().parent / "starmind.db"
 def init_preferences_db():
     conn = sqlite3.connect(DB_PATH)
     c = conn.cursor()
+    # create preferences
     c.execute('''
         CREATE TABLE IF NOT EXISTS preferences (
             id INTEGER PRIMARY KEY CHECK (id = 1),
@@ -27,6 +28,16 @@ def init_preferences_db():
     c.execute('''
         INSERT OR IGNORE INTO preferences (id) VALUES (1);
     ''')
+    # create chat history table
+    c.execute('''
+        CREATE TABLE IF NOT EXISTS chat_history (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            user_message TEXT NOT NULL,
+            assistant_response TEXT NOT NULL,
+            timestamp DATETIME DEFAULT CURRENT_TIMESTAMP
+        );
+    ''')
+
     conn.commit()
     conn.close()
 
