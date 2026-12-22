@@ -1,8 +1,4 @@
 function getSettings() {
-    const username = document.getElementById("username").value;
-    const assistantName = document.getElementById("assistant_name").value;
-    const assistantPersonality = document.getElementById("assistant_personality").value;
-    const model = document.getElementById("model").value;
 
     // fetch last saved settings from flask.
     fetch("http://localhost:5000/preferences")
@@ -19,3 +15,5 @@ function getSettings() {
         });
     
 }
+
+document.addEventListener("DOMContentLoaded", getSettings);

@@ -1,7 +1,11 @@
 from flask import Flask, jsonify
-from database import get_preferences
+from database import get_preferences as gp, init_preferences_db
+from flask_cors import CORS
 
 app = Flask(__name__)
+CORS(app, origins=["http://localhost:3000"])
+init_preferences_db()  # Initialize the preferences database on startup
+
 
 @app.route("/health")
 def health_check():
@@ -10,7 +14,7 @@ def health_check():
 @app.route("/preferences")
 def get_preferences():
     # get preferences from the database and format them as JSON
-    preferences = get_preferences()
+    preferences = gp()
     if not preferences:
         return jsonify({"error": "Preferences not found"}), 404
 
