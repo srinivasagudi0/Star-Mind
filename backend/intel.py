@@ -17,19 +17,26 @@ def check_health():
         print(f"Health check failed: {e}")
         return False
 
-def detect_models():
-    # Detect installed AI models
+def detect_models(model):
+    # Detect installed AI models, and see if preferred model is there.
     try:
         models = ollama.list_models()
         if not models:
             print("No models detected.")
-            return []
-        return models
+            return False
+        if model in models:
+            return True
+        else:
+            print(f"Preferred model '{model}' not found. Available models: {models}")
+            return False
     except Exception as e:
         print(f"Model detection failed: {e}")
-        return []
+        return False
 
 def intelligence(prompt, conversation_id):
+    if not check_health(preferences['model']):
+        yield "Error: Ollama API is not reachable or the model is not available."
+        return
     preferences = get_preferences()
     history = get_conversation(conversation_id)
 
