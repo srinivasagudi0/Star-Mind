@@ -17,3 +17,37 @@ function getSettings() {
 }
 
 document.addEventListener("DOMContentLoaded", getSettings);
+
+function saveSettings(event) {
+    event.preventDefault(); // Prevent the default form submission
+
+    // Get the values from the form fields
+    const username = document.getElementById("username").value;
+    const assistant_name = document.getElementById("assistant_name").value;
+    const assistant_personality = document.getElementById("assistant_personality").value;
+    const model = document.getElementById("model").value;
+
+    // Create an object to send to the backend
+    const settingsData = {
+        username: username,
+        assistant_name: assistant_name,
+        assistant_personality: assistant_personality,
+        model: model
+    };
+    
+    // Send the data to the backend using fetch
+    fetch("http://localhost:5000/preferences/update", {
+        method: "POST",
+        headers: {
+            "Content-Type": "application/json"
+        },
+        body: JSON.stringify(settingsData)
+    })
+    .then(response => response.json())
+    .then(data => {
+        console.log("Settings saved:", data);
+    })
+    .catch(error => {
+        console.error("Error saving settings:", error);
+    }); 
+}
