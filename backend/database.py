@@ -91,10 +91,32 @@ def update_preferences(username, assistant_name, assistant_personality, model):
 
 
 def create_new_conversation(title='New Conversation'):
-    conn = sqlite3.connectx(DB_PATH)
+    conn = sqlite3.connect(DB_PATH)
     c = conn.cursor()
     c.execute('INSERT INTO conversations (title) VALUES (?)', (title,))
     conversation_id = c.lastrowid
     conn.commit()
     conn.close()
     return conversation_id
+
+def save_message(conversation_id, user_message, assistant_response):
+    conn = sqlite3.connect(DB_PATH)
+    conn.execute("PRAGMA foreign_keys = ON")  # Enable foreign key support
+    
+    conn.execute('''
+        INSERT INTO chat_history
+        (conversation_id, user_message, assistant_response)
+        VALUES (?, ?, ?)
+    ''', (conversation_id, user_message, assistant_response))
+
+    conn.commit()
+    conn.close()
+
+def get_all_conversations():
+    conn = sqlite3.connect(DB_PATH)
+    conn.row_factory = sqlite3.Row
+
+    rows = conn.execute('''
+        SELECT * FROM conversations
+        ORDER BY id DESC
+    ''').fetchall()
