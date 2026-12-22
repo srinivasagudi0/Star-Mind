@@ -76,7 +76,7 @@ def chat():
     message = data.get("message")
 
     if not message or not conversation_id:
-        return jsonify({"error": "Missing data"}), 400
+        return jsonify({"error": "Missing data"}),s 400
 
     if not any(c["id"] == conversation_id
                for c in get_all_conversations()):
@@ -93,6 +93,8 @@ def chat():
 
     except Exception as e:
         return jsonify({"error": str(e)}), 500
+
+
 
 if __name__ == "__main__":
     app.run(debug=True)

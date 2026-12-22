@@ -1,4 +1,5 @@
 import ollama
+from database import get_conversation, get_preferences
 
 def check_health():
     # Check if the Ollama API is reachable and the model is available
@@ -28,23 +29,44 @@ def detect_models():
         print(f"Model detection failed: {e}")
         return []
 
-def intelligence(prompt):
-    models = detect_models()
-    if not models:
-        yield "Error: No AI models detected. Please ensure Ollama is running and models are installed."
-        return
-    check = check_health()
-    if not check:
-        yield "Error: Ollama API is not reachable or the model is unavailable."
-        return
+def intelligence(prompt, conversation_id):
+    preferences = get_preferences()
+    history = get_conversation(conversation_id)
+
+    messages = [
+        {
+            "role": "system",
+            "content": (
+                f"You are {preferences['assistant_name']}. "
+                f"Your personality is "
+                f"{preferences['assistant_personality']}. "
+                f"The user's name is {preferences['username']}."
+            )
+        }
+    ]
+
+    for entry in history:
+        messages.append({
+            "role": "user",
+            "content": entry["user_message"]
+        })
+
+        messages.append({
+            "role": "assistant",
+            "content": entry["assistant_response"]
+        })
+
+    messages.append({
+        "role": "user",
+        "content": prompt
+    })
+
     response = ollama.chat(
-        model="qwen2.5",
-        messages=[
-            {"role": "system", "content": "You are STAR MIND."},
-            {"role": "user", "content": prompt}
-        ],
+        model=preferences["model"],
+        messages=messages,
         stream=True
     )
+
     for chunk in response:
         yield chunk["message"]["content"]
 
