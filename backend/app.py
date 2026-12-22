@@ -33,7 +33,7 @@ def get_preferences():
 
 @app.route("/preferences/update", methods=["POST"])
 def change_preferences():
-    data = request.json()
+    data = request.get_json()
     username = data.get("username")
     assistant_name = data.get("assistant_name")
     assistant_personality = data.get("assistant_personality")
