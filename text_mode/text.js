@@ -27,3 +27,23 @@ async function newConversation() {
 
     await loadConversations();
 }
+
+async function openConversation(id) {
+    if (sending) return;
+
+    const response = await fetch(
+        `${API}/conversations/${id}`
+    );
+
+    if (!response.ok) throw new Error("Could not load history");
+
+    const history = await response.json();
+
+    currentConversation = id;
+    output.replaceChildren();
+
+    for (const entry of history) {
+        displayMessage("User", entry.user_message);
+        displayMessage("Assistant", entry.assistant_response);
+    }
+}
