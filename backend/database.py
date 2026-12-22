@@ -28,13 +28,25 @@ def init_preferences_db():
     c.execute('''
         INSERT OR IGNORE INTO preferences (id) VALUES (1);
     ''')
+    # create conversation history table
+    c.execute('''
+        CREATE TABLE IF NOT EXISTS conversations (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            title TEXT DEFAULT 'New Conversation',
+            timestamp DATETIME DEFAULT CURRENT_TIMESTAMP
+            );
+    ''')
+
+
     # create chat history table
     c.execute('''
         CREATE TABLE IF NOT EXISTS chat_history (
             id INTEGER PRIMARY KEY AUTOINCREMENT,
+            conversation_id INTEGER NOT NULL,
             user_message TEXT NOT NULL,
             assistant_response TEXT NOT NULL,
-            timestamp DATETIME DEFAULT CURRENT_TIMESTAMP
+            timestamp DATETIME DEFAULT CURRENT_TIMESTAMP,
+            FOREIGN KEY (conversation_id) REFERENCES conversations(id) 
         );
     ''')
 
