@@ -60,9 +60,39 @@ def new_conversation():
     conversation_id = create_new_conversation(title)
     return jsonify({"conversation_id": conversation_id}), 201
 
+@app.route("/conversations/<int:conversation_id>")
+def load_conversation(conversation_id):
+    conversation = get_conversation(conversation_id)
+    if not conversation:
+        return jsonify({"error": "Conversation not found"}), 404
+    return jsonify(conversation), 200
 
 
+@app.route("/chat", methods=["POST"])
+def chat():
+    data = request.get_json()
 
+    conversation_id = data.get("conversation_id")
+    message = data.get("message")
+
+    if not message or not conversation_id:
+        return jsonify({"error": "Missing data"}), 400
+
+    if not any(c["id"] == conversation_id
+               for c in get_all_conversations()):
+        return jsonify({"error": "Conversation not found"}), 404
+
+    try:
+        response = "".join(
+            intelligence(message, conversation_id)
+        )
+
+        save_message(conversation_id, message, response)
+
+        return jsonify({"response": response})
+
+    except Exception as e:
+        return jsonify({"error": str(e)}), 500
 
 if __name__ == "__main__":
     app.run(debug=True)
