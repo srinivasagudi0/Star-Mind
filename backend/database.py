@@ -120,3 +120,22 @@ def get_all_conversations():
         SELECT * FROM conversations
         ORDER BY id DESC
     ''').fetchall()
+
+def get_conversation(conversation_id):
+    conn = sqlite3.connect(DB_PATH)
+    conn.row_factory = sqlite3.Row
+
+    conversation = conn.execute('''
+        SELECT * FROM conversations WHERE id = ?
+    ''', (conversation_id,)).fetchone()
+
+    messages = conn.execute('''
+        SELECT * FROM chat_history WHERE conversation_id = ? ORDER BY id ASC
+    ''', (conversation_id,)).fetchall()
+
+    conn.close()
+
+    return {
+        'conversation': dict(conversation) if conversation else None,
+        'messages': [dict(message) for message in messages]
+    }
