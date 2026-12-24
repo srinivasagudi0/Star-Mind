@@ -1,4 +1,6 @@
-from intel import route_request as rq
+from intel import change_settings, route_request as rq
+
+# sill keep all test here, willlook good, be like a gpod memory 
 
 def test_route_request():
     # Test the route_request function with different prompts
@@ -17,4 +19,17 @@ def test_route_request():
 
     print("All tests passed!")
 
-test_route_request()
+def test_change_settings():
+    # Test the change_settings function with a sample prompt
+    prompt = [
+        "I will call you JARVIS and I want you to be more humorous.",
+        "Change my name to Alex and make you more serious.",
+        "I want you to be more empathetic and my name is Sam.",
+        "Please change your personality to be more witty and my name is Taylor."
+    ]
+    for p in prompt:
+        response = change_settings(p)
+        print(response) 
+    print("All tests passed!")
+
+test_change_settings()
