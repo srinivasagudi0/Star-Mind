@@ -1,6 +1,6 @@
 
 h1 {
-    color: rgb(0, 0, 0);
+    color: rgb(64, 255, 0);
     text-align: center;
     font-size: 6rem;
     position: relative;
@@ -9,7 +9,10 @@ h1 {
 
 body {
     min-height: 100vh;
-    background-color: rgb(248, 3, 3);
+    background-color: white;
+    display: flex;
+    margin: 0;
+    min-height: 100vh;
 }
 
 button {
@@ -20,4 +23,12 @@ button {
 
 button:hover {
     transform: translateY(-5px);
+}
+
+#sidebar {
+    width: 260px;
+    flex-shrink: 0;
+    min-height: 100vh;
+    overflow-y: auto;
+    transition: width 0.3s ease;
 }
