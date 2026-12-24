@@ -4,10 +4,11 @@ from database import get_conversation, get_preferences, update_preferences
 def check_health():
     # Check if the Ollama API is reachable and the model is available
     try:
+        name = get_preferences()['username']
         response = ollama.chat(
             model="qwen2.5",
             messages=[
-                {"role": "system", "content": "You are STAR MIND."},
+                {"role": "system", "content": f"You are {name}."},
                 {"role": "user", "content": "Health check"}
             ],
             stream=False
@@ -64,7 +65,7 @@ def change_settings(prompt):
         ],
         stream=False
     )
-
+    return response["message"]["content"].strip()
 
 def route_request(prompt):
     # right now, the assistnt canonly answer 
@@ -113,7 +114,8 @@ def intelligence(prompt, conversation_id):
     if intent == "Image generation":
         return 
     elif intent == "Change settings":
-        pass
+        response = change_settings(prompt)
+        return response
         #update_preferences(name, assistant_name, assistant_personality, model)
 
     else: # General conversation

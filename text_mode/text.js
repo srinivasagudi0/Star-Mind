@@ -2,10 +2,22 @@ const API = "http://localhost:5000";
 
 let currentConversation = null;
 let sending = false;
+let assistantName = "Assistant";
 
 const chats = document.getElementById("chats")
 const output = document.getElementById("output")
 const input = document.getElementById("user-input")
+
+async function loadAssistantName() {
+    const response = await fetch(`${API}/meta`);
+
+    if (!response.ok) {
+        throw new Error("Could not load assistant settings");
+    }
+
+    const meta = await response.json();
+    assistantName = meta.assistant_name || "Assistant";
+}
 
 async function newConversation() {
     if (sending) return;
@@ -28,6 +40,7 @@ async function newConversation() {
     await loadConversations();
 }
 
+
 async function openConversation(id) {
     if (sending) return;
 
@@ -44,7 +57,7 @@ async function openConversation(id) {
 
     for (const entry of history.messages) {
         displayMessage("User", entry.user_message);
-        displayMessage("Assistant", entry.assistant_response);
+        displayMessage(assistantName, entry.assistant_response);
     }
 }
 
@@ -78,7 +91,7 @@ async function sendMessage() {
             throw new Error(data.error);
         }
 
-        displayMessage("Assistant", data.response);
+        displayMessage(assistantName, data.response);
 
     } catch (error) {
         displayMessage("Error", error.message);
@@ -130,4 +143,9 @@ async function loadConversations() {
     }
 }
 
-loadConversations();
+loadAssistantName()
+    .then(loadConversations)
+    .catch(error => {
+        console.error(error);
+        loadConversations();
+    });

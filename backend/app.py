@@ -94,7 +94,23 @@ def chat():
     except Exception as e:
         return jsonify({"error": str(e)}), 500
 
+@app.route("/meta")
+def tell_everything():
+    preferences = gp()
+    if not preferences:
+        return jsonify({"error": "Preferences not found"}), 404
 
+    username = preferences.get("username", "User")
+    assistant_name = preferences.get("assistant_name", "Star Mind")
+    assistant_personality = preferences.get("assistant_personality", "Friendly and helpful")
+    model = preferences.get("model", "qwen2.5")
+
+    return jsonify({
+        "username": username,
+        "assistant_name": assistant_name,
+        "assistant_personality": assistant_personality,
+        "model": model
+    }), 200
 
 if __name__ == "__main__":
     app.run(debug=True)
