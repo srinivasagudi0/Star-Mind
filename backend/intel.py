@@ -17,6 +17,19 @@ def check_health():
         print(f"Health check failed: {e}")
         return False
 
+def route_request(prompt):
+    # right now, the assistnt canonly answer 
+    """
+    Route the request to the appropriate AI model based on the prompt.
+    OPTIONS:
+    - Image generation
+    - Change settings
+    - General conversation
+    """
+    pass
+
+
+
 def detect_models(model):
     # Detect installed AI models, and see if preferred model is there.
     try:
