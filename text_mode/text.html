@@ -1,27 +1,5 @@
-<html>
-    <head>
-        <title>Text Mode</title>
-        <link rel="stylesheet" href="text.css">
-        <meta charset="utf-8">
-    </head>
-    <body>
-        <button>BAck</button>
-        <div class="header">
-            <h1>Text Mode</h1>
-            <p>This is the text mode page.</p>
-        </div>
-        <div id="sidebar">
-            <h2>Star Mind <span class="chat-sign">chats</span></h2>
-            <button>⬅</button>
-            <button id="new-chat">+ New Chat</button>
-            <div id="chats"></div>
-        </div>
-        <div id="output">
-        </div>
-        <div class="input-container">
-            <input type="text" id="user-input" placeholder="Type your message here...">
-            <button id="send-button">Send</button>
-        </div>
-        <script src="text.js"></script>
-    </body>
-</html>
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Star Mind - Text Mode</title><link rel="stylesheet" href="text.css"></head><body>
+<aside class="sidebar"><button class="back-button" onclick="window.location.href='../index.html'">← Back</button><button id="new-chat" class="new-chat">+ New Chat</button><p class="sidebar-label">Previous chats</p><div id="chats"></div></aside>
+<main class="chat-shell"><header class="header"><div class="brand-mark">✦</div><div><h1>Star Mind</h1><p>Text Mode</p></div></header><section id="output" aria-live="polite"><div class="empty-state"><div class="empty-icon">✦</div><h2>How can I help you today?</h2><p>Start a new conversation with Star Mind.</p></div></section><div class="composer-wrap"><div class="input-container"><input type="text" id="user-input" placeholder="Message Star Mind..." autocomplete="off"><button id="send-button" aria-label="Send message">↑</button></div><p class="disclaimer">Star Mind can make mistakes. Check important information.</p></div></main>
+<script src="text.js"></script></body></html>
