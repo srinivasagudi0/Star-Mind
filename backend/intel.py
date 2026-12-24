@@ -60,43 +60,51 @@ def detect_models(model):
         return False
 
 def intelligence(prompt, conversation_id):
-    preferences = get_preferences()
-    history = get_conversation(conversation_id)["messages"]
+    intent = route_request(prompt)
 
-    messages = [
-        {
-            "role": "system",
-            "content": (
-                f"You are {preferences['assistant_name']}. "
-                f"Your personality is "
-                f"{preferences['assistant_personality']}. "
-                f"The user's name is {preferences['username']}."
-            )
-        }
-    ]
+    if intent == "Image generation":
+        return 
+    elif intent == "Change settings":
+        return
 
-    for entry in history:
+    else: # General conversation
+        preferences = get_preferences()
+        history = get_conversation(conversation_id)["messages"]
+
+        messages = [
+            {
+                "role": "system",
+                "content": (
+                    f"You are {preferences['assistant_name']}. "
+                    f"Your personality is "
+                    f"{preferences['assistant_personality']}. "
+                    f"The user's name is {preferences['username']}."
+                )
+            }
+        ]
+
+        for entry in history:
+            messages.append({
+                "role": "user",
+                "content": entry["user_message"]
+            })
+
+            messages.append({
+                "role": "assistant",
+                "content": entry["assistant_response"]
+            })
+
         messages.append({
             "role": "user",
-            "content": entry["user_message"]
+            "content": prompt
         })
 
-        messages.append({
-            "role": "assistant",
-            "content": entry["assistant_response"]
-        })
+        response = ollama.chat(
+            model=preferences["model"],
+            messages=messages,
+            stream=True
+        )
 
-    messages.append({
-        "role": "user",
-        "content": prompt
-    })
-
-    response = ollama.chat(
-        model=preferences["model"],
-        messages=messages,
-        stream=True
-    )
-
-    for chunk in response:
-        yield chunk["message"]["content"]
+        for chunk in response:
+            yield chunk["message"]["content"]
 
