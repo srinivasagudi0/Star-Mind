@@ -17,7 +17,7 @@ def health_check():
 
 @app.route("/preferences")
 def get_preferences():
-    # get prseferences from the database and format them as JSON
+    # get preferences from the database and format them as JSON
     preferences = gp()
     if not preferences:
         return jsonify({"error": "Preferences not found"}), 404
