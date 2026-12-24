@@ -12,6 +12,7 @@ def check_health():
             ],
             stream=False
         )
+        print(f"Health check response: {response}")
         return True
     except Exception as e:
         print(f"Health check failed: {e}")
@@ -26,8 +27,19 @@ def route_request(prompt):
     - Change settings
     - General conversation
     """
-    pass
 
+    models = detect_models("qwen2.5")
+    if not models:
+        print("Preferred model 'qwen2.5' not found. Please install it.")
+        return "Model not found"
+    response = ollama.chat(
+        model="qwen2.5",
+        messages=[
+            {"role": "system", "content": "Route the request to the appropriate INTENT based on the prompt. Available intents: Image generation, Change settings, General conversation. Respond with the intent name only. No explantions."},
+            {"role": "user", "content": prompt}
+        ]
+    )
+    return response["message"]["content"].strip()
 
 
 def detect_models(model):
