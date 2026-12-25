@@ -2,6 +2,7 @@ from flask import Flask, jsonify, request
 from database import get_preferences as gp, init_preferences_db, update_preferences as up
 from flask_cors import CORS
 from database import create_new_conversation, save_message, get_all_conversations, get_conversation
+import json
 
 
 from intel import intelligence

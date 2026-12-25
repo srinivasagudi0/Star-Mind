@@ -77,7 +77,7 @@ def change_settings(prompt):
 
     update_preferences(name, assistant_name, assistant_personality, model)
     
-    return response["message"]["content"].strip()
+    return response
 
 
 def route_request(prompt):
@@ -128,7 +128,8 @@ def intelligence(prompt, conversation_id):
         return 
     elif intent == "Change settings":
         response = change_settings(prompt)
-        return response
+        for chunk in response:
+            yield chunk["message"]["content"]
         #update_preferences(name, assistant_name, assistant_personality, model)
 
     else: # General conversation
