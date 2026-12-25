@@ -1,5 +1,6 @@
 import ollama
 from database import get_conversation, get_preferences, update_preferences
+import json
 
 def check_health():
     # Check if the Ollama API is reachable and the model is available
@@ -65,7 +66,19 @@ def change_settings(prompt):
         ],
         stream=False
     )
+    # change_settings returns a JSON object with the updated settings, which is then used to update the preferences in the database.
+    data = response["message"]["content"].strip()
+    data = json.loads(data)
+    name = data.get("username", preferences["username"])
+    assistant_name = data.get("assistant_name", preferences["assistant_name"])
+    assistant_personality = data.get("assistant_personality", preferences["assistant_personality"])
+    model = data.get("model", preferences["model"])
+
+
+    update_preferences(name, assistant_name, assistant_personality, model)
+    
     return response["message"]["content"].strip()
+
 
 def route_request(prompt):
     # right now, the assistnt canonly answer 
