@@ -77,8 +77,7 @@ def change_settings(prompt):
 
     update_preferences(name, assistant_name, assistant_personality, model)
     
-    return response
-
+    return "Your preferences have been updated successfully."
 
 def route_request(prompt):
     # right now, the assistnt canonly answer 
@@ -88,6 +87,7 @@ def route_request(prompt):
     - Image generation
     - Change settings
     - General conversation
+    - Math calculations
     """
 
     models = detect_models("qwen2.5")
@@ -97,7 +97,7 @@ def route_request(prompt):
     response = ollama.chat(
         model="qwen2.5",
         messages=[
-            {"role": "system", "content": "Route the request to the appropriate INTENT based on the prompt. Available intents: Image generation, Change settings, General conversation. Respond with the intent name only. No explantions."},
+            {"role": "system", "content": "Route the request to the appropriate INTENT based on the prompt. Available intents: Image generation, Change settings, General conversation & Math calculations. Respond with the intent name only. No explantions."},
             {"role": "user", "content": prompt}
         ]
     )
@@ -126,10 +126,11 @@ def intelligence(prompt, conversation_id):
 
     if intent == "Image generation":
         return 
+    elif intent == "Math calculations":
+        return
     elif intent == "Change settings":
-        response = change_settings(prompt)
-        for chunk in response:
-            yield chunk["message"]["content"]
+        yield change_settings(prompt)
+        return
         #update_preferences(name, assistant_name, assistant_personality, model)
 
     else: # General conversation
@@ -156,7 +157,7 @@ def intelligence(prompt, conversation_id):
 
             messages.append({
                 "role": "assistant",
-                "content": entry["assistant_response"]
+                "content": entry["assistant_response"] + " (Please be right and take time if needed)"
             })
 
         messages.append({
@@ -165,7 +166,7 @@ def intelligence(prompt, conversation_id):
         })
 
         response = ollama.chat(
-            model=preferences["model"],
+            model= "gpt-oss:20b",
             messages=messages,
             stream=True
         )

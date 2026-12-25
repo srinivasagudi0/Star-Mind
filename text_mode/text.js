@@ -90,7 +90,7 @@ async function sendMessage() {
         if (!response.ok) {
             throw new Error(data.error);
         }
-
+        await loadAssistantName();
         displayMessage(assistantName, data.response);
 
     } catch (error) {

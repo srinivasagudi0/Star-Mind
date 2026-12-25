@@ -11,6 +11,17 @@ def test_route_request():
         ("What is the weather like today?", "General conversation"),
         ("Create a new profile for me.", "Change settings"),
         ("Draw a cat playing with a ball.", "Image generation"),
+        ("5*5", "Math calculations"),
+        ("Calculate the square root of 16.", "Math calculations"),
+        ("What is 10 divided by 2?", "Math calculations"),
+        ("Solve the equation x^2 + 4x + 4 = 0.", "Math calculations"),
+        ("Find the derivative of sin(x).", "Math calculations"),
+        ("Integrate x^2 from 0 to 1.", "Math calculations"),
+        ("What is the value of pi?", "Math calculations"),
+        ("Convert 100 degrees Celsius to Fahrenheit.", "Math calculations"),
+        ("What is the area of a circle with radius 5?", "Math calculations"),
+        ("Calculate the factorial of 6.", "Math calculations"),
+        ("What is the sum of the first 100 natural numbers?", "Math calculations"),
     ]
 
     for prompt, expected_intent in test_cases:
@@ -32,4 +43,4 @@ def test_change_settings():
         print(response) 
     print("All tests passed!")
 
-test_change_settings()
+test_route_request()
