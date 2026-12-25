@@ -226,16 +226,22 @@ def detect_models(model):
         return False
 
 def intelligence(prompt, conversation_id):
-    intent = route_request(prompt)
+    intent = route_request(prompt).lower()
 
-    if intent == "Image generation":
+    if intent == "image":
         return 
-    elif intent == "Math calculations":
+    elif intent == "math":
         return
-    elif intent == "Change settings":
+    elif intent == "settings":
         yield change_settings(prompt)
         return
         #update_preferences(name, assistant_name, assistant_personality, model)
+
+    elif intent == "coding":
+        return
+
+    elif intent == "reasoning":
+        return
 
     else: # General conversation
         preferences = get_preferences()
