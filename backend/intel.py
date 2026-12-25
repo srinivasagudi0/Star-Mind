@@ -228,22 +228,24 @@ def detect_models(model):
 def intelligence(prompt, conversation_id):
     intent = route_request(prompt).lower()
 
-    if intent == "image":
+    if intent == "image": # will find the model
         return 
-    elif intent == "math":
+    elif intent == "math": #deepseek-r1L32b with python access
         return
-    elif intent == "settings":
+    elif intent == "settings": # qwen2.5
         yield change_settings(prompt)
         return
         #update_preferences(name, assistant_name, assistant_personality, model)
 
-    elif intent == "coding":
+    elif intent == "coding": #gpt-oss:20b
         return
 
-    elif intent == "reasoning":
+    elif intent == "reasoning": #deepseek-r1:32b with internet access
+        return
+    elif intent == "web-search": #gpt-oss:20b with internet access
         return
 
-    else: # General conversation
+    else: # General conversation, gpt-oss:20b
         preferences = get_preferences()
         history = get_conversation(conversation_id)["messages"]
 
