@@ -1,5 +1,5 @@
 from intel import change_settings, route_request as rq
-from math_engine import generate_sympy_code
+from math_engine import generate_sympy_code, execute_code
 
 # sill keep all test here, willlook good, be like a gpod memory 
 
@@ -80,7 +80,7 @@ def test_math_code_generation():
     ]
     for p in prompt:
         code = generate_sympy_code(p)
-        print(code)
+        print(execute_code(code))
     print("All tests passed!")
 
 test_math_code_generation()
