@@ -85,13 +85,22 @@ async function sendMessage() {
             })
         });
 
-        const data = await response.json();
-
         if (!response.ok) {
-            throw new Error(data.error);
+            const data = await response.json();
+            throw new Error(data.error || "Chat request failed");
         }
         await loadAssistantName();
-        displayMessage(assistantName, data.response);
+        const assistantMessage = displayMessage(assistantName, "");
+        const reader = response.body.getReader();
+        const decoder = new TextDecoder();
+        let answer = "";
+
+        while (true) {
+            const {value, done} = await reader.read();
+            if (done) break;
+            answer += decoder.decode(value, {stream: true});
+            assistantMessage.textContent = `${assistantName}: ${answer}`;
+        }
 
     } catch (error) {
         displayMessage("Error", error.message);
@@ -117,6 +126,7 @@ function displayMessage(role, content) {
     message.className = role;
     message.textContent = `${role}: ${content}`;
     output.appendChild(message);
+    return message;
 }
 
 async function loadConversations() {

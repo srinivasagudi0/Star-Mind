@@ -1,4 +1,4 @@
-from flask import Flask, jsonify, request
+from flask import Flask, Response, jsonify, request, stream_with_context
 from database import get_preferences as gp, init_preferences_db, update_preferences as up
 from flask_cors import CORS
 from database import create_new_conversation, save_message, get_all_conversations, get_conversation
@@ -83,17 +83,21 @@ def chat():
                for c in get_all_conversations()):
         return jsonify({"error": "Conversation not found"}), 404
 
-    try:
-        response = "".join(
-            intelligence(message, conversation_id)
-        )
+    def generate_response():
+        chunks = []
+        try:
+            for chunk in intelligence(message, conversation_id):
+                chunks.append(chunk)
+                yield chunk
+            save_message(conversation_id, message, "".join(chunks))
+        except Exception as e:
+            yield f"\nError: {e}"
 
-        save_message(conversation_id, message, response)
-
-        return jsonify({"response": response})
-
-    except Exception as e:
-        return jsonify({"error": str(e)}), 500
+    return Response(
+        stream_with_context(generate_response()),
+        mimetype="text/plain",
+        headers={"X-Accel-Buffering": "no", "Cache-Control": "no-cache"}
+    )
 
 @app.route("/meta")
 def tell_everything():

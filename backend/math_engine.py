@@ -188,13 +188,13 @@ def return_answer(question, answer):
         options={
             "temperature": 0.1
         },
-        stream=False
+        stream=True
     )
 
     for chunk in response:
         content = chunk.get("message", {}).get("content", "")
         if content:
-            yield content.strip()
+            yield content
 
 ## create function that holds all this process
 def main_math_engine(question):
