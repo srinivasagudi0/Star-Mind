@@ -182,7 +182,7 @@ def return_answer(question, answer):
     response = ollama.chat(
         model="gpt-oss:20b",
         messages=[
-            {"role": "system", "content": "You are STAR MIND's mathematical reasoning engine. Reason your answer step by step and provide a clear explanation. IF the question is simple and does not require reasoning, provide a concise answer."},
+            {"role": "system", "content": "You are STAR MIND's mathematical reasoning engine. Reason your answer step by step and provide a clear explanation. IF the question is simple and does not require reasoning, provide a concise answer. If the thing is really long, provide a summary of the answer or appropriate details."},
             {"role": "user", "content": f"Question: {question}\nAnswer: {answer}"}
         ],
         options={
@@ -196,6 +196,8 @@ def return_answer(question, answer):
 ## create function that holds all this process
 
 def main_math_engine(question):
+    if len(question) > 1000:
+        return "Question is too long. Please provide a shorter question."
     try:
         code = generate_sympy_code(question)
         execution_result = execute_code(code)
