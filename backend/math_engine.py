@@ -8,6 +8,41 @@ import ast
 import uuid
 import re
 
+def identify_difficulty_level(prompt):
+    response = ollama.chat(
+        model="qwen2.5",
+        messages=[
+            {"role": "system", "content": "You are STAR MIND's difficulty level identifier. Classify the user's mathematical question into one of the following difficulty levels: 'easy' or'hard'."},
+            {"role": "user", "content": prompt}
+        ],
+        options={
+            "temperature": 0.1
+        },
+        stream=False
+    )
+
+    difficulty_level = response["message"]["content"].strip().lower()
+
+    if difficulty_level not in ["easy", "hard"]:
+        return "unknown"
+
+    return difficulty_level
+
+def solve_simple():
+    response = ollama.chat(
+        model="qwen2.5",
+        messages=[
+            {"role": "system", "content": "You are STAR MIND's lightweight mathematical code generator. Convert simple mathematical questions into short, executable Python code."},
+            {"role": "user", "content": prompt}
+        ],
+        options={
+            "temperature": 0,
+            "num_predict": 256
+        },
+        stream=False
+    ) 
+    return response["message"]["content"].strip()
+
 def generate_sympy_code(prompt):
 
     rules = """
@@ -203,9 +238,14 @@ def main_math_engine(question):
         return
 
     try:
-        code = generate_sympy_code(question)
-        execution_result = execute_code(code)
-        yield from return_answer(question, execution_result)
+        level = identify_difficulty_level(question)
+        if level == "easy":
+            answer = generate_simple_math_code(question)
+            return answer
+        else:
+            code = generate_sympy_code(question)
+            execution_result = execute_code(code)
+            yield from return_answer(question, execution_result)
 
     except Exception as e:
         yield f"Error in processing the question: {e}"

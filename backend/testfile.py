@@ -46,11 +46,9 @@ def test_change_settings():
 
 def test_math_code_generation():
     # Test the generate_sympy_code function with a sample prompt
-    prompt = "Solve the equation x^2 + 4x + 4 = 0."
+    prompt = "34213*323121"
     
-    print(main_math_engine(prompt))
-    print()
-    print("______________________________________________________________")
-    print("All tests passed!")
+    for chunk in main_math_engine(prompt):
+        print(chunk, end="", flush=True)
 
 test_math_code_generation()
