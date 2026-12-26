@@ -2,4 +2,3 @@ ollama
 flask
 flask-cors
 sympy
-word2number

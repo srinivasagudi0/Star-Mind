@@ -1,9 +1,51 @@
 import re
-from word2number import w2n
 from calculator import calculate
 
 
 NUMBER = r"([a-z0-9.\-]+(?:\s+[a-z0-9.\-]+)*?)"
+
+NUMBER_WORDS = {
+    "zero": 0, "one": 1, "two": 2, "three": 3, "four": 4,
+    "five": 5, "six": 6, "seven": 7, "eight": 8, "nine": 9,
+    "ten": 10, "eleven": 11, "twelve": 12, "thirteen": 13,
+    "fourteen": 14, "fifteen": 15, "sixteen": 16, "seventeen": 17,
+    "eighteen": 18, "nineteen": 19, "twenty": 20, "thirty": 30,
+    "forty": 40, "fifty": 50, "sixty": 60, "seventy": 70,
+    "eighty": 80, "ninety": 90
+}
+
+
+def word_to_number(value):
+    tokens = value.replace("-", " ").split()
+
+    if "point" in tokens:
+        point = tokens.index("point")
+        whole = word_to_number(" ".join(tokens[:point]))
+        decimals = "".join(str(NUMBER_WORDS[token]) for token in tokens[point + 1:])
+        return float(f"{whole}.{decimals}")
+
+    total = 0
+    current = 0
+    scales = {"hundred": 100, "thousand": 1000, "million": 1000000,
+              "billion": 1000000000}
+
+    for token in tokens:
+        if token == "and":
+            continue
+        if token in NUMBER_WORDS:
+            current += NUMBER_WORDS[token]
+        elif token in scales:
+            scale = scales[token]
+            if current == 0:
+                current = 1
+            current *= scale
+            if scale >= 1000:
+                total += current
+                current = 0
+        else:
+            raise ValueError("Unsupported number.")
+
+    return total + current
 
 
 def parse_number(value):
@@ -33,7 +75,7 @@ def parse_number(value):
     if negative:
         value = value.split(" ", 1)[1]
 
-    number = w2n.word_to_num(value)
+    number = word_to_number(value)
 
     return str(-number if negative else number)
 

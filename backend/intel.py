@@ -1,7 +1,7 @@
 import ollama
 from database import get_conversation, get_preferences, update_preferences
 import json
-from math_engine import main_math_engine
+from math_engine import is_math_request, main_math_engine
 
 def check_health():
     # Check if the Ollama API is reachable and the model is available
@@ -227,7 +227,10 @@ def detect_models(model):
         return False
 
 def intelligence(prompt, conversation_id):
-    intent = route_request(prompt).lower()
+    if is_math_request(prompt):
+        intent = "math"
+    else:
+        intent = route_request(prompt).lower()
 
     if intent == "image": # will find the model
         return 
