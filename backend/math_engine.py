@@ -191,17 +191,21 @@ def return_answer(question, answer):
         stream=False
     )
 
-    return response["message"]["content"].strip()
+    for chunk in response:
+        content = chunk.get("message", {}).get("content", "")
+        if content:
+            yield content.strip()
 
 ## create function that holds all this process
-
 def main_math_engine(question):
     if len(question) > 1000:
-        return "Question is too long. Please provide a shorter question."
+        yield "Question is too long. Please provide a shorter question."
+        return
+
     try:
         code = generate_sympy_code(question)
         execution_result = execute_code(code)
-        final_answer = return_answer(question, execution_result)
-        return final_answer
+        yield from return_answer(question, execution_result)
+
     except Exception as e:
-        return f"Error in processing the question: {e}"
+        yield f"Error in processing the question: {e}"

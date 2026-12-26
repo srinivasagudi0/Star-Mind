@@ -1,6 +1,7 @@
 import ollama
 from database import get_conversation, get_preferences, update_preferences
 import json
+from math_engine import main_math_engine
 
 def check_health():
     # Check if the Ollama API is reachable and the model is available
@@ -231,7 +232,7 @@ def intelligence(prompt, conversation_id):
     if intent == "image": # will find the model
         return 
     elif intent == "math": #deepseek-r1L32b with python access
-        return
+        yield from main_math_engine(prompt)
     elif intent == "settings": # qwen2.5
         yield change_settings(prompt)
         return
