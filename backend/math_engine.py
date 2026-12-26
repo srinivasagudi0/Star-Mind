@@ -110,6 +110,7 @@ def execute_code(code):
     container_name = f"starmind-math-{uuid.uuid4().hex}"
 
     try:
+        code = clean_generated_code(code)
         ast.parse(code)
 
         result = subprocess.run(
@@ -159,3 +160,23 @@ def execute_code(code):
 
     except Exception as e:
         return f"Execution error: {e}"
+
+
+import re
+
+def clean_generated_code(code):
+    code = code.strip()
+
+    blocks = re.findall(
+        r"```(?:python)?[ \t]*\n(.*?)```",
+        code,
+        flags=re.DOTALL | re.IGNORECASE
+    )
+
+    if len(blocks) == 1:
+        return blocks[0].strip()
+
+    if len(blocks) > 1:
+        raise ValueError("Multiple code blocks generated.")
+
+    return code
