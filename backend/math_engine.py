@@ -180,7 +180,7 @@ def return_answer(question, answer):
     if not answer:
         return "No output generated."
     response = ollama.chat(
-        model="qwen2.5",
+        model="gpt-oss:20b",
         messages=[
             {"role": "system", "content": "You are STAR MIND's mathematical reasoning engine. Reason your answer step by step and provide a clear explanation. IF the question is simple and does not require reasoning, provide a concise answer."},
             {"role": "user", "content": f"Question: {question}\nAnswer: {answer}"}
@@ -193,3 +193,13 @@ def return_answer(question, answer):
 
     return response["message"]["content"].strip()
 
+## create function that holds all this process
+
+def main_math_engine(question):
+    try:
+        code = generate_sympy_code(question)
+        execution_result = execute_code(code)
+        final_answer = return_answer(question, execution_result)
+        return final_answer
+    except Exception as e:
+        return f"Error in processing the question: {e}"

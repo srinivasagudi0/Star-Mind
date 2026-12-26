@@ -1,5 +1,5 @@
 from intel import change_settings, route_request as rq
-from math_engine import generate_sympy_code, execute_code
+from math_engine import generate_sympy_code, execute_code, main_math_engine
 
 # sill keep all test here, willlook good, be like a gpod memory 
 
@@ -79,8 +79,9 @@ def test_math_code_generation():
         "Determine the equation of the plane passing through points (x1,y1,z1), (x2,y2,z2), and (x3,y3,z3)."
     ]
     for p in prompt:
-        code = generate_sympy_code(p)
-        print(execute_code(code))
+        print(main_math_engine(p))
+        print()
+        print("______________________________________________________________")
     print("All tests passed!")
 
 test_math_code_generation()
