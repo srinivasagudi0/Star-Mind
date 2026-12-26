@@ -4,6 +4,7 @@ ALl the questions related to math will be routed here and will be solved with py
 
 import ollama
 import sympy as sp
+import re
 
 
 def generate_sympy_code(prompt):
@@ -103,9 +104,24 @@ Generate code, not a conversational answer.
 
 def execute_code(code):
     try:
+        code = clean_code(code)
         # Execute the code in a restricted namespace
         local_namespace = {}
         exec(code, {"__builtins__": {}}, local_namespace)
         return local_namespace.get("result", "No result variable defined.")
     except Exception as e:
         return f"Error executing code: {e}"
+def clean_code(code):
+    code = code.strip()
+
+    blocks = re.findall(
+        r"```(?:python)?[ \t]*\n(.*?)```",
+        code,
+        flags=re.DOTALL | re.IGNORECASE
+    )
+
+    if len(blocks) == 1:
+        return blocks[0].strip()
+    if len(blocks) > 1:
+        return ValueError("Multiple code blocks found. Please provide only one code block.")
+    return code
