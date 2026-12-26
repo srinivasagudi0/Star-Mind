@@ -3,9 +3,10 @@ ALl the questions related to math will be routed here and will be solved with py
 """
 
 import ollama
-import sympy as sp
+import subprocess
+import ast
+import uuid
 import re
-
 
 def generate_sympy_code(prompt):
 
@@ -102,10 +103,6 @@ Generate code, not a conversational answer.
 
     return response["message"]["content"].strip()
 
-import subprocess
-import ast
-import uuid
-
 def execute_code(code):
     container_name = f"starmind-math-{uuid.uuid4().hex}"
 
@@ -160,9 +157,6 @@ def execute_code(code):
 
     except Exception as e:
         return f"Execution error: {e}"
-
-
-import re
 
 def clean_generated_code(code):
     code = code.strip()
