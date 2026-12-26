@@ -102,26 +102,60 @@ Generate code, not a conversational answer.
 
     return response["message"]["content"].strip()
 
+import subprocess
+import ast
+import uuid
+
 def execute_code(code):
+    container_name = f"starmind-math-{uuid.uuid4().hex}"
+
     try:
-        code = clean_code(code)
-        # Execute the code in a restricted namespace
-        local_namespace = {}
-        exec(code, {"__builtins__": {}}, local_namespace)
-        return local_namespace.get("result", "No result variable defined.")
+        ast.parse(code)
+
+        result = subprocess.run(
+            [
+                "docker", "run",
+                "--rm",
+                "--name", container_name,
+                "--network", "none",
+                "--memory", "256m",
+                "--cpus", "1",
+                "--pids-limit", "32",
+                "--read-only",
+                "--cap-drop", "ALL",
+                "--security-opt", "no-new-privileges",
+                "-i",
+                "starmind-math",
+                "python", "-B", "-"
+            ],
+            input=code,
+            capture_output=True,
+            text=True,
+            timeout=15
+        )
+
+        if result.returncode != 0:
+            return f"Execution error: {result.stderr.strip()}"
+
+        return result.stdout.strip()
+
+    except SyntaxError as e:
+        return f"Invalid Python code: {e}"
+
+    except subprocess.TimeoutExpired:
+        try:
+            subprocess.run(
+                ["docker", "rm", "-f", container_name],
+                capture_output=True,
+                timeout=5
+            )
+        except Exception:
+            pass
+
+        return "Calculation timed out."
+
+    except FileNotFoundError:
+        return "Docker is not installed or available."
+
     except Exception as e:
-        return f"Error executing code: {e}"
-def clean_code(code):
-    code = code.strip()
-
-    blocks = re.findall(
-        r"```(?:python)?[ \t]*\n(.*?)```",
-        code,
-        flags=re.DOTALL | re.IGNORECASE
-    )
-
-    if len(blocks) == 1:
-        return blocks[0].strip()
-    if len(blocks) > 1:
-        return ValueError("Multiple code blocks found. Please provide only one code block.")
-    return code
+        return f"Execution error: {e}"

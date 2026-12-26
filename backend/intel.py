@@ -285,4 +285,3 @@ def intelligence(prompt, conversation_id):
 
         for chunk in response:
             yield chunk["message"]["content"]
-
