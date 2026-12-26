@@ -174,3 +174,22 @@ def clean_generated_code(code):
         raise ValueError("Multiple code blocks generated.")
 
     return code
+
+def return_answer(question, answer):
+    answer = answer.strip()
+    if not answer:
+        return "No output generated."
+    response = ollama.chat(
+        model="qwen2.5",
+        messages=[
+            {"role": "system", "content": "You are STAR MIND's mathematical reasoning engine. Reason your answer step by step and provide a clear explanation. IF the question is simple and does not require reasoning, provide a concise answer."},
+            {"role": "user", "content": f"Question: {question}\nAnswer: {answer}"}
+        ],
+        options={
+            "temperature": 0.1
+        },
+        stream=False
+    )
+
+    return response["message"]["content"].strip()
+
