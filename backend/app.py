@@ -8,7 +8,9 @@ import json
 from intel import intelligence
 
 app = Flask(__name__)
-CORS(app, origins=["http://localhost:3000", "http://127.0.0.1:3000"])
+# Port 5000 is commonly occupied by macOS AirPlay Receiver. Keep the local
+# development API on 5001 so the frontend can reach Flask reliably.
+CORS(app, origins="*")
 init_preferences_db()  # Initialize the preferences database on startup
 
 
@@ -118,4 +120,4 @@ def tell_everything():
     }), 200
 
 if __name__ == "__main__":
-    app.run(debug=True)
+    app.run(host="127.0.0.1", port=5001, debug=True)

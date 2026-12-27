@@ -1,4 +1,4 @@
-const API = "http://localhost:5000";
+const API = "http://127.0.0.1:5001";
 
 let currentConversation = null;
 let sending = false;
@@ -157,5 +157,6 @@ loadAssistantName()
     .then(loadConversations)
     .catch(error => {
         console.error(error);
-        loadConversations();
+        chats.replaceChildren();
+        displayMessage("Error", `Could not connect to Star Mind (${error.message}). Start the backend on port 5001.`);
     });

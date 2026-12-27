@@ -1,7 +1,7 @@
 function getSettings() {
 
     // fetch last saved settings from flask.
-    fetch("http://localhost:5000/preferences")
+    fetch("http://127.0.0.1:5001/preferences")
         .then(response => response.json())
         .then(data => {
             // Do something with the fetched data, e.g., populate the form fields
@@ -36,7 +36,7 @@ function saveSettings(event) {
     };
     
     // Send the data to the backend using fetch
-    fetch("http://localhost:5000/preferences/update", {
+    fetch("http://127.0.0.1:5001/preferences/update", {
         method: "POST",
         headers: {
             "Content-Type": "application/json"
