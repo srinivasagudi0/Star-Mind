@@ -2,6 +2,7 @@ import ollama
 from database import get_conversation, get_preferences, update_preferences
 import json
 from math_engine import is_math_request, main_math_engine
+from image_generator import create_image
 
 def check_health():
     # Check if the Ollama API is reachable and the model is available
@@ -233,7 +234,8 @@ def intelligence(prompt, conversation_id):
         intent = route_request(prompt).lower()
 
     if intent == "image": 
-        return 
+        create_image(prompt)
+        return
     elif intent == "math":
         yield from main_math_engine(prompt)
     elif intent == "settings": 
