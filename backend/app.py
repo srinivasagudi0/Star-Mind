@@ -1,4 +1,4 @@
-from flask import Flask, Response, jsonify, request, stream_with_context
+from flask import Flask, Response, jsonify, request, stream_with_context, send_from_directory
 from database import get_preferences as gp, init_preferences_db, update_preferences as up
 from flask_cors import CORS
 from database import create_new_conversation, save_message, get_all_conversations, get_conversation
@@ -118,6 +118,10 @@ def tell_everything():
         "assistant_personality": assistant_personality,
         "model": model
     }), 200
+
+@app.route("/generated/<filename>")
+def generate_image(filename):
+    return send_from_directory("generated", filename)
 
 if __name__ == "__main__":
     app.run(host="127.0.0.1", port=5001, debug=True)
