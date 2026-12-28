@@ -235,7 +235,7 @@ def intelligence(prompt, conversation_id):
 
     if intent == "image": 
         filename = create_image(prompt)
-        yield f"![Generated Image](http://127.0.0.1.5001/generated/{filename})"
+        yield f"![Generated Image](http://127.0.0.1:5001/generated/{filename})"
         return 
     elif intent == "math":
         yield from main_math_engine(prompt)
