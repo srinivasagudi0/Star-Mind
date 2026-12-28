@@ -232,24 +232,24 @@ def intelligence(prompt, conversation_id):
     else:
         intent = route_request(prompt).lower()
 
-    if intent == "image": # will find the model
+    if intent == "image": 
         return 
-    elif intent == "math": #deepseek-r1L32b with python access
+    elif intent == "math":
         yield from main_math_engine(prompt)
-    elif intent == "settings": # qwen2.5
+    elif intent == "settings": 
         yield change_settings(prompt)
         return
-        #update_preferences(name, assistant_name, assistant_personality, model)
 
-    elif intent == "coding": #gpt-oss:20b
+
+    elif intent == "coding": 
         return
 
-    elif intent == "reasoning": #deepseek-r1:32b with internet access
+    elif intent == "reasoning": 
         return
-    elif intent == "web-search": #gpt-oss:20b with internet access
+    elif intent == "web-search":
         return
 
-    else: # General conversation, gpt-oss:20b
+    else: 
         preferences = get_preferences()
         history = get_conversation(conversation_id)["messages"]
 
