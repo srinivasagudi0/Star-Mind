@@ -23,6 +23,7 @@ def test_route_request():
         ("What is the area of a circle with radius 5?", "Math calculations"),
         ("Calculate the factorial of 6.", "Math calculations"),
         ("What is the sum of the first 100 natural numbers?", "Math calculations"),
+        ("Create an image of a futuristic city skyline.", "Image generation"),
     ]
 
     for prompt, expected_intent in test_cases:
@@ -51,4 +52,4 @@ def test_math_code_generation():
     for chunk in main_math_engine(prompt):
         print(chunk, end="", flush=True)
 
-test_math_code_generation()
+test_route_request()
