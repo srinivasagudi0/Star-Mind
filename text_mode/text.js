@@ -121,10 +121,29 @@ input.addEventListener("keydown", event => {
     }
 });
 
+function renderMessage(element, role, content) {
+    const match = content.match(
+        /^!\[Generated Image\]\(http:\/\/127\.0\.0\.1:5001\/generated\/([a-f0-9]{32}\.png)\)$/
+    );
+    
+    element.textContent = `${role}: `;
+    if (role !== "User" && match) {
+        const image = document.createElement("img");
+        
+        image.src = `${API}/generated/${match[1]}`;
+        image.style.maxWidth = "100%";
+        image.style.borderRadius = "12px";
+        image.alt = "Generated image";
+        element.appendChild(image);
+    } else {
+        element.textContent = `${role}: ${content}`;
+    }
+}
+
 function displayMessage(role, content) {
     const message = document.createElement("div");
     message.className = role;
-    message.textContent = `${role}: ${content}`;
+    renderMessage(message, role, content);
     output.appendChild(message);
     return message;
 }
