@@ -4,10 +4,21 @@ from pathlib import Path
 import ollama
 
 def enhnace_prompt(prompt):
+    rules = """
+You enhance prompts for FLUX image generation.
+
+- Preserve the user's original intention.
+- Preserve requested people, objects and actions.
+- Add useful visual details, lighting and composition.
+- Describe spatial relationships clearly.
+- Do not introduce unrelated objects.
+- Return only the enhanced image prompt.
+- Do not include explanations or Markdown.
+"""
     response = ollama.chat(
         model="qwen2.5",
         messages=[
-            {"role": "system", "content": "You are a helpful assistant that enhances prompts for image generation."},
+            {"role": "system", "content": rules},
             {"role": "user", "content": prompt}
         ],
         options={"temperature": 0.0},

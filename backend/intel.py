@@ -142,11 +142,22 @@ SETTINGS:
 - Changing the preferred AI model
 - Explicitly modifying application preferences
 
-IMAGE:
-- Generating images
-- Editing images
-- Creating illustrations
-- Creating visual artwork
+IMAGE_SEARCH:
+- Existing photographs
+- Real people and celebrities
+- Existing products
+- Real locations
+- Historical events
+- Real animals and objects
+- Images that can reasonably be retrieved from the internet
+
+IMAGE_GENERATE:
+- Fictional scenes
+- Imaginary objects
+- Original artwork
+- Custom designs
+- Explicit requests for AI-generated images
+- Requests to generate instead of searching
 
 CLASSIFICATION RULES:
 

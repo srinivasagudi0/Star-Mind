@@ -3,3 +3,4 @@ __pycache__/
 *.pyo
 *.pyd
 generated/
+star-mind.db
