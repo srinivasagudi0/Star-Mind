@@ -234,10 +234,9 @@ def intelligence(prompt, conversation_id):
         intent = route_request(prompt).lower()
 
     if intent == "image": 
-        if intent == "image":
-            filename = create_image(prompt)
-            yield f"![Generated Image](generated/{filename})"
-            return 
+        filename = create_image(prompt)
+        yield f"![Generated Image](generated/{filename})"
+        return 
     elif intent == "math":
         yield from main_math_engine(prompt)
     elif intent == "settings": 
