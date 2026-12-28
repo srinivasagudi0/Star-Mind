@@ -99,7 +99,7 @@ async function sendMessage() {
             const {value, done} = await reader.read();
             if (done) break;
             answer += decoder.decode(value, {stream: true});
-            assistantMessage.textContent = `${assistantName}: ${answer}`;
+            renderMessage(assistantMessage, assistantName, answer);
         }
 
     } catch (error) {
