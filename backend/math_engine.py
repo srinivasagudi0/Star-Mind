@@ -164,11 +164,12 @@ def explain_answer(question, answer):
                 "role": "system",
                 "content": (
                     "You are STAR MIND's mathematical reasoning engine. "
-                    "Explain the result clearly and concisely.",
-                    "Use LaTeX for mathematical expressions.",
-                    "Wrap inline equations in $...$ and standalone",
-                    "equations in $$...$$.",
-                    "Do not wrap mathematical expressions in code blocks."
+                    "Explain results clearly and concisely. "
+                    "Use LaTeX only for mathematical expressions. "
+                    "Use $...$ for inline equations and $$...$$ "
+                    "for standalone equations. "
+                    "Use normal text for explanations. "
+                    "Do not put equations inside code blocks."
                 )
             },
             {"role": "user", "content": f"Question: {question}\nAnswer: {answer}"}

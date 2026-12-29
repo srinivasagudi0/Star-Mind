@@ -101,6 +101,9 @@ async function sendMessage() {
             answer += decoder.decode(value, {stream: true});
             renderMessage(assistantMessage, assistantName, answer);
         }
+        answer += decoder.decode();
+        renderMessage(assistantMessage, assistantName, answer);
+        renderMath(assistantMessage);
 
     } catch (error) {
         displayMessage("Error", error.message);
