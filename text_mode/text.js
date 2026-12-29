@@ -177,6 +177,7 @@ function renderMessage(element, role, content) {
             body.innerHTML = DOMPurify.sanitize(marked.parse(content));
             element.appendChild(body);
         }
+    }
 }
 
 function displayMessage(role, content) {
