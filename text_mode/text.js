@@ -260,3 +260,27 @@ function formatResponse(content) {
 
     return DOMPurify.sanitize(html);
 }
+
+function renderInteractive(html) {
+    const iframe = document.createElement("iframe");
+    iframe.setAttribute("sandbox", "allow-scripts")
+
+    iframe.style.width = "100%";
+    iframe.style.height = "500px";
+    iframe.style.border = "none";
+    iframe.style.borderRadius = "12px";
+
+    const policy = `
+        <meta http-equiv="Content-Security-Policy"
+        content="default-src 'none';
+        script-src 'unsafe-inline';
+        style-src 'unsafe-inline';
+        img-src data: blob:;
+        connect-src 'none';
+        form-action 'none';
+        base-uri 'none';">
+    `;  // basically disables all external connections and only allows inline scripts and styles
+
+    iframe.srcdoc = policy + html;
+    return iframe;
+}
