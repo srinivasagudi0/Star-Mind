@@ -244,31 +244,103 @@ def detect_models(model):
         return False
 
 def should_override(prompt, previous_prompt):
+    rules = """
+You are StarMind's image context engine.
+
+Understand the current request using the previous image request.
+
+RULES:
+1. If the user repeats the same image request, use image_generate.
+2. If the user explicitly requests AI generation, use image_generate.
+3. If the user modifies the previous image request, use image_search.
+4. If the request is unrelated, use unchanged.
+5. Preserve the original subject when resolving follow-up requests.
+6. Return only valid JSON with intent and prompt.
+
+EXAMPLES:
+
+Previous: Find me Messi
+Current: Young
+Output: {"intent": "image_search", "prompt": "Young Lionel Messi"}
+
+Previous: Find me Messi
+Current: Barcelona
+Output: {"intent": "image_search", "prompt": "Lionel Messi playing for Barcelona"}
+
+Previous: Find me Messi
+Current: Generate it
+Output: {"intent": "image_generate", "prompt": "Lionel Messi"}
+
+Previous: Find me Messi
+Current: Find me Messi again
+Output: {"intent": "image_generate", "prompt": "Lionel Messi"}
+
+Previous: Find me Messi
+Current: Thanks
+Output: {"intent": "unchanged", "prompt": "Thanks"}
+"""
+
+    response = ollama.chat(
+        model="qwen2.5",
+        messages=[
+            {"role": "system", "content": rules},
+            {
+                "role": "user",
+                "content": f"Previous: {previous_prompt}\nCurrent: {prompt}"
+            }
+        ],
+        format="json",
+        options={"temperature": 0},
+        stream=False
+    )
+
+    try:
+        return json.loads(response["message"]["content"])
+    except json.JSONDecodeError:
+        return {"intent": "unchanged", "prompt": prompt}
+
+def image_context(prompt, previous_prompt):
     response = ollama.chat(
         model="qwen2.5",
         messages=[
             {
                 "role": "system",
                 "content": """
-Determine whether the current request repeats
-the previous image request or asks to generate
-that image instead of searching.
+Understand the current request using the previous
+image request.
 
-Return only YES or NO.
+Return JSON with intent and prompt.
+
+Rules:
+- Modified image request: image_search
+- Repeated equivalent request: image_generate
+- Explicit AI generation: image_generate
+- Unrelated conversation: unchanged
+
+Examples:
+Previous: Find me Messi
+Current: young
+Result: {"intent":"image_search","prompt":"Young Lionel Messi"}
+
+Previous: Find me Messi
+Current: generate it
+Result: {"intent":"image_generate","prompt":"Lionel Messi"}
+
+Previous: Find me Messi
+Current: thanks
+Result: {"intent":"unchanged","prompt":"thanks"}
 """
             },
             {
                 "role": "user",
-                "content": (
-                    f"Previous: {previous_prompt}\n"
-                    f"Current: {prompt}"
-                )
+                "content": f"Previous: {previous_prompt}\nCurrent: {prompt}"
             }
         ],
-        options={"temperature": 0, "num_predict": 5}
+        format="json",
+        options={"temperature": 0}
     )
 
-    return response["message"]["content"].strip().upper() == "YES"
+    return json.loads(response["message"]["content"])
 
 def intelligence(prompt, conversation_id):
     history = get_conversation(conversation_id)["messages"]
@@ -282,11 +354,20 @@ def intelligence(prompt, conversation_id):
         last = history[-1]
 
         if last["assistant_response"].startswith("WEB_IMAGE:"):
-            if should_override(prompt, last["user_message"]):
-                if intent != "image_generate":
-                    prompt = last["user_message"]
+            result = should_override(
+                prompt,
+                last["user_message"]
+            )
 
-                intent = "image_generate"
+            if result.get("intent") in {
+                "image_search",
+                "image_generate"
+            }:
+                intent = result["intent"]
+                prompt = result.get("prompt", prompt)
+
+    print("Final intent:", intent)
+    print("Final prompt:", prompt)
 
     if intent == "image_search":
         result = search_images(prompt)
