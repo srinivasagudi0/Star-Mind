@@ -86,7 +86,10 @@ def change_settings(prompt):
 import ollama
 import json
 
-def route_request(request):
+def route_request(request, history=None):
+    context = ""
+    for entry in (history or [])[-3]:
+        context += f"User: {entry['user_message']}\n"
     response = ollama.chat(
         model="qwen2.5",
         format="json",
@@ -109,6 +112,20 @@ simulations, games and interactive tools.
 Only enable interactivity when requested or when
 it significantly improves the response.
 
+Use conversation context to understand follow-up requests.
+
+Requests to create a model, demonstration, simulation,
+or visualization of a previously discussed subject
+should enable interactivity when appropriate.
+
+Resolve ambiguous follow-up requests into standalone requests.
+
+Return JSON:
+{
+    "intent": "GENERAL",
+    "interactive_needed": false,
+    "resolved_request": "Complete contextual request"
+}
 Return JSON only:
 {
     "intent": "GENERAL",
@@ -245,12 +262,12 @@ Result: {"intent":"unchanged","prompt":"thanks"}
 def intelligence(prompt, conversation_id):
     history = get_conversation(conversation_id)["messages"]
 
-    routing = route_request(prompt)
+    routing = route_request(prompt, history)
     intent = routing.get("intent").lower()
     interactive_needed = routing.get("interactive_needed", False)
 
     if interactive_needed:
-        result = generate_interactive(prompt)
+        result = generate_interactive(routing.get("resolved_request", prompt))
         yield "INTERACTIVE:" + json.dumps(result) 
         return 
     
