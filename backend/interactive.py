@@ -3,7 +3,7 @@ import ollama
 
 def generate_interactive(prompt):
     response = ollama.chat(
-        model="qwen2.5-coder:7b",
+        model="gpt-oss:20blets ",
         format="json",
         messages=[
             {
@@ -42,6 +42,21 @@ how to use the experience and what the user can learn.
 
 Never access the parent application or private data.
 Never use eval() or new Function().
+
+You are creating an interactive answer, NOT a website.
+
+- Never create a website header or navigation bar.
+- Avoid oversized titles and unnecessary empty space.
+- Fit the experience within a 500px-high container.
+- Prioritize meaningful visualizations.
+- Use compact, professional controls.
+- Verify scientific and mathematical accuracy.
+- Check that the generated experience matches the request.
+- Explain the actual subject, not the implementation.
+- Never mention HTML, CSS or JavaScript to the user.
+- Never instruct the user to open a separate file.
+- Write explanations naturally and conversationally.
+- Verify your output before returning it.
 """
             },
             {
