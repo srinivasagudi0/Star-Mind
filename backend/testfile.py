@@ -5,33 +5,45 @@ from image_search import search_images
 # sill keep all test here, willlook good, be like a gpod memory 
 
 def test_route_request():
-    # Test the route_request function with different prompts
     test_cases = [
-        ("Generate an image of a sunset over the mountains.", "Image generation"),
-        ("Change the settings to dark mode.", "Change settings"),
-        ("Hello, how are you?", "General conversation"),
-        ("What is the weather like today?", "General conversation"),
-        ("Create a new profile for me.", "Change settings"),
-        ("Draw a cat playing with a ball.", "Image generation"),
-        ("5*5", "Math calculations"),
-        ("Calculate the square root of 16.", "Math calculations"),
-        ("What is 10 divided by 2?", "Math calculations"),
-        ("Solve the equation x^2 + 4x + 4 = 0.", "Math calculations"),
-        ("Find the derivative of sin(x).", "Math calculations"),
-        ("Integrate x^2 from 0 to 1.", "Math calculations"),
-        ("What is the value of pi?", "Math calculations"),
-        ("Convert 100 degrees Celsius to Fahrenheit.", "Math calculations"),
-        ("What is the area of a circle with radius 5?", "Math calculations"),
-        ("Calculate the factorial of 6.", "Math calculations"),
-        ("What is the sum of the first 100 natural numbers?", "Math calculations"),
-        ("Create an image of a futuristic city skyline.", "Image generation"),
+        "Hey, how are you?",
+        "What should I eat for dinner?",
+        "Tell me a joke.",
+        "Who is Elon Musk?",
+        "What is 25 times 15?",
+        "Calculate the square root of 144.",
+        "Solve x^2 + 5x + 6 = 0.",
+        "Find the derivative of sin(x).",
+        "Show me a picture of Messi.",
+        "Generate an image of a futuristic city.",
+        "Change settings to dark mode.",
+        "Change my username to Tony.",
+        "Explain how gravity works.",
+        "Explain how Wi-Fi works.",
+        "Why is the sky blue?",
+        "Show me how a quadratic equation changes.",
+        "Create an interactive gravity simulator.",
+        "Help me manage my monthly expenses.",
+        "Create a dashboard for my coding projects.",
+        "Make a study planner for my exams.",
+        "Compare the MacBook Air and MacBook Pro.",
+        "Help me visualize my savings over time.",
+        "Teach me algebra with interactive examples.",
+        "Create a playable snake game.",
+        "Show how planets orbit the Sun.",
+        "Make a calculator for my electricity bill.",
+        "Create an interactive periodic table.",
+        "Help me track my daily coding hours.",
+        "Explain photosynthesis in one paragraph.",
+        "Good night."
     ]
 
-    for prompt, expected_intent in test_cases:
-        intent = rq(prompt)
-        print(intent)
+    for prompt in test_cases:
+        print(prompt)
+        print(rq(prompt))
+        print()
 
-    print("All tests passed!")
+
 
 def test_change_settings():
     # Test the change_settings function with a sample prompt
@@ -65,4 +77,4 @@ def test_image_search():
     print("Source:", results["source"])
     print("Title:", results["title"])
 
-test_image_search()
+test_route_request()

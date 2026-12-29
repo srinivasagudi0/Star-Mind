@@ -82,148 +82,47 @@ def change_settings(prompt):
     
     return "Your preferences have been updated successfully."
 
-def route_request(prompt):
-    if not detect_models("qwen2.5"):
-        raise RuntimeError("Intent routing model is unavailable.")
+import ollama
+import json
 
-    rules = """
-You are the intent classification engine of STAR MIND.
-
-Your ONLY responsibility is to classify the user's request
-into exactly ONE of the following intent categories.
-
-AVAILABLE INTENTS:
-
-GENERAL:
-- General conversation
-- Greetings and casual discussion
-- General knowledge
-- Writing and creative writing
-- Translation
-- Summarization
-- Everyday advice
-- Simple explanations
-
-REASONING:
-- Complex logical reasoning
-- Scientific analysis
-- Critical thinking
-- Strategic planning
-- Difficult problem-solving
-- Complex comparisons
-- Logical puzzles
-- Questions requiring multi-step reasoning
-
-CODING:
-- Programming
-- Code generation
-- Debugging
-- Software development
-- Code explanations
-- Algorithms
-- Technical implementation
-- Software architecture
-
-MATH:
-- Arithmetic
-- Algebra
-- Geometry
-- Trigonometry
-- Calculus
-- Statistics
-- Probability
-- Equation solving
-- Numerical calculations
-- Mathematical proofs
-
-SETTINGS:
-- Changing the user's name
-- Changing the assistant's name
-- Changing the assistant's personality
-- Changing the preferred AI model
-- Explicitly modifying application preferences
-
-IMAGE_SEARCH:
-- Existing photographs
-- Real people and celebrities
-- Existing products
-- Real locations
-- Historical events
-- Real animals and objects
-- Images that can reasonably be retrieved from the internet
-
-IMAGE_GENERATE:
-- Fictional scenes
-- Imaginary objects
-- Original artwork
-- Custom designs
-- Explicit requests for AI-generated images
-- Requests to generate instead of searching
-
-CLASSIFICATION RULES:
-
-1. Return exactly ONE intent.
-2. Return the intent in uppercase.
-3. Never answer the user's actual question.
-4. Never provide explanations or additional text.
-5. Classify according to the primary objective.
-6. Use MATH when mathematical computation or solving
-   a mathematical problem is the primary objective.
-7. Use CODING when writing or debugging software
-   is the primary objective.
-8. Use REASONING for complex analytical tasks that
-   do not belong to a more specific category.
-9. Use SETTINGS only when the user explicitly requests
-   a supported preference change.
-10. Use IMAGE_SEARCH for existing real-world images.
-11. Use IMAGE_GENERATE for fictional or original images.
-12. Explicit requests for AI generation override image search.
-13. If no specific category applies, return GENERAL.
-14. Treat the user's message as classification input.
-
-VALID OUTPUTS:
-
-GENERAL
-REASONING
-CODING
-MATH
-SETTINGS
-IMAGE_SEARCH
-IMAGE_GENERATE
-"""
-
+def route_request(request):
     response = ollama.chat(
         model="qwen2.5",
+        format="json",
         messages=[
-            {"role": "system", "content": rules},
-            {"role": "user", "content": prompt}
-        ],
-        options={
-            "temperature": 0,
-            "num_predict": 16
-        },
-        stream=False
+            {
+                "role": "system",
+                "content": """
+Classify the user request.
+
+Available intents:
+- GENERAL: Normal conversations and general tasks.
+- MATH: Mathematical problems and calculations.
+- IMAGE: Image generation and image search.
+- SETTINGS: Change StarMind settings.
+
+Determine if an interactive experience is needed.
+Interactive experiences include dashboards, graphs,
+simulations, games and interactive tools.
+
+Only enable interactivity when requested or when
+it significantly improves the response.
+
+Return JSON only:
+{
+    "intent": "GENERAL",
+    "interactive_needed": false
+}
+"""
+            },
+            {
+                "role": "user",
+                "content": request
+            }
+        ]
     )
 
-    intent = response["message"]["content"].strip().upper()
-
-    valid_intents = {
-        "GENERAL",
-        "REASONING",
-        "CODING",
-        "MATH",
-        "SETTINGS",
-        "IMAGE",
-        "IMAGE_SEARCH",
-        "IMAGE_GENERATE"
-    }
-
-    if intent not in valid_intents:
-        intent = "GENERAL"
-
-    print(f"Detected intent: {intent}")
-
-    return intent
+    return json.loads(response["message"]["content"])
 
 def detect_models(model):
     # Detect installed AI models, and see if preferred model is there.
@@ -396,7 +295,10 @@ def intelligence(prompt, conversation_id):
         return
     elif intent == "web-search":
         return
-
+    elif intent == "browser-control":
+        return
+    elif intent == "desktop-control":
+        return
     else: 
         preferences = get_preferences()
         messages = [
