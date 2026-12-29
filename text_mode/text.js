@@ -132,7 +132,7 @@ function renderMessage(element, role, content) {
         try {
             const data = JSON.parse(content.slice("INTERACTIVE:".length));
             element.textContent = `${role}: `;
-            element.appendChild(renderInteractive(data.html));
+            element.appendChild(renderComponents(data));
             const explantion = document.createElement("div");
 
             explantion.innerHTML = formatResponse(data.explanation || "");

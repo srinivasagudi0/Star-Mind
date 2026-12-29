@@ -3,7 +3,7 @@ import ollama
 
 def generate_interactive(prompt):
     response = ollama.chat(
-        model="gpt-oss:20blets ",
+        model="gpt-oss:20b",
         format="json",
         messages=[
             {
@@ -66,4 +66,8 @@ You are creating an interactive answer, NOT a website.
         ]
     )
 
-    return json.loads(response["message"]["content"])
+    return {
+        "components": [], # like sliders inputs and all
+        "code": "",
+        "explantion": ""
+    }
