@@ -169,8 +169,14 @@ function renderMessage(element, role, content) {
         image.alt = "Generated image";
         element.appendChild(image);
     } else {
-        element.textContent = `${role}: ${content}`;
-    }
+        if (role === "User" || role === "Error") {
+            element.textContent = `${role}: ${content}`;
+        } else {
+            element.textContent = `${role}: `;
+            const body = document.createElement("div");
+            body.innerHTML = DOMPurify.sanitize(marked.parse(content));
+            element.appendChild(body);
+        }
 }
 
 function displayMessage(role, content) {
