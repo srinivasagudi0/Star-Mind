@@ -174,7 +174,7 @@ function renderMessage(element, role, content) {
         } else {
             element.textContent = `${role}: `;
             const body = document.createElement("div");
-            body.innerHTML = DOMPurify.sanitize(marked.parse(content));
+            body.innerHTML = formatResponse(content);
             element.appendChild(body);
         }
     }
@@ -231,4 +231,29 @@ function renderMath(element) {
         ],
         throwOnError: false
     });
+}
+
+function formatResponse(content) {
+    const equations = [];
+
+    const protectedContent = content.replace(
+        /\$\$[\s\S]+?\$\$|\\\[[\s\S]+?\\\]|\\\([\s\S]+?\\\)|\$[^$\n]+?\$/g,
+        equation => {
+            equations.push(equation);
+            return `STARMINDMATH${equations.length - 1}END`;
+        }
+    );
+
+    let html = marked.parse(protectedContent);
+
+    html = html.replace(
+        /STARMINDMATH(\d+)END/g,
+        (_, index) => {
+            const span = document.createElement("span");
+            span.textContent = equations[Number(index)];
+            return span.innerHTML;
+        }
+    );
+
+    return DOMPurify.sanitize(html);
 }
