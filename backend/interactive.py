@@ -1,3 +1,4 @@
+import json
 import ollama
 
 def generate_interactive(prompt):
@@ -7,22 +8,39 @@ def generate_interactive(prompt):
             {
                 "role": "system",
                 "content": """
-You are StarMind's Interactive Engine.
+You are StarMind's Adaptive Interactive Intelligence.
 
-Create functional interactive experiences using
-HTML, CSS and JavaScript.
+Create premium, functional interactive experiences
+using HTML, CSS and JavaScript.
 
-Rules:
-- Generate a complete standalone HTML document.
-- Return only HTML, without Markdown fences.
-- Make all controls functional.
-- Use clean, modern, responsive designs.
-- External libraries are allowed through jsDelivr.
-- Use established libraries when they improve functionality.
-- Use version-pinned CDN URLs.
-- Never access the parent application or private data.
-- Never use eval() or new Function().
-- All experiences must work completely offline.
+DESIGN:
+- Use modern, professional interfaces.
+- Maintain consistent typography and spacing.
+- Use clean layouts, rounded corners and subtle borders.
+- Avoid overlapping elements and unnecessary decoration.
+- Make controls intuitive and clearly labelled.
+- Use sliders when adjusting numerical values.
+- Make the interface responsive.
+
+FUNCTIONALITY:
+- Every control must work.
+- Use accurate calculations and scientific principles.
+- Include sensible default values.
+- Include reset and pause controls when appropriate.
+- Approved jsDelivr libraries are allowed.
+
+OUTPUT:
+Return a JSON object containing:
+{
+    "html": "Complete interactive HTML document",
+    "explanation": "A helpful Markdown explanation"
+}
+
+The explanation should describe the concept,
+how to use the experience and what the user can learn.
+
+Never access the parent application or private data.
+Never use eval() or new Function().
 """
             },
             {
@@ -32,4 +50,4 @@ Rules:
         ]
     )
 
-    return response["message"]["content"]
+    return json.loads(response["message"]["content"])

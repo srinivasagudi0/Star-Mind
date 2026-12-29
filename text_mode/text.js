@@ -292,7 +292,7 @@ function renderInteractive(html) {
             form-action 'none';
             base-uri 'none';
             object-src 'none';
-            frame-src 'none';
+             frame-src 'none';
         ">
     `;
     iframe.srcdoc = policy + html;
