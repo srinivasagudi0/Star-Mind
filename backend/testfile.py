@@ -1,6 +1,7 @@
 from intel import change_settings, route_request as rq
 from math_engine import generate_sympy_code, execute_code, main_math_engine
 from image_search import search_images
+from interactive import generate_interactive
 
 # sill keep all test here, willlook good, be like a gpod memory 
 
@@ -77,4 +78,13 @@ def test_image_search():
     print("Source:", results["source"])
     print("Title:", results["title"])
 
-test_route_request()
+
+
+def test_interactive():
+    prompt = "Create an interactive calculator that can add, subtract, multiply, and divide two numbers."
+    html_output = generate_interactive(prompt)
+    with open("interactive_calculator.html", "w") as f:
+        f.write(html_output)
+    print(html_output)
+
+test_interactive()
