@@ -128,6 +128,16 @@ input.addEventListener("keydown", event => {
 });
 
 function renderMessage(element, role, content) {
+    if (role !== "USER" && role !== "Error" && content.startsWith("INTERACTIVE:")) {
+        try {
+            const data = JSON.parse(content.slice("INTERACTIVE:".length));
+            element.textContent = `${role}: `;
+            element.appendChild(data.html);
+            element.appendChild(renderInteractive(data.html));
+        } catch {
+            element.textContent = "Generating an interactive to help you...";
+        }
+    }
     if (role !== "User" && content.startsWith("WEB_IMAGE:")) {
         try {
             const data = JSON.parse(content.slice(10));

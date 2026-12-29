@@ -3,120 +3,181 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Calculator</title>
+    <title>Interactive Polynomial Function Graph</title>
     <style>
         body {
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            height: 100vh;
-            background-color: #f0f0f0;
+            font-family: 'Arial', sans-serif;
             margin: 0;
+            padding: 0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            background-color: #f4f4f9;
         }
-        .calculator {
-            width: 90%;
-            max-width: 400px;
+        header {
+            background-color: #4CAF50;
+            color: white;
             padding: 20px;
-            background-color: #fff;
-            border-radius: 12px;
-            box-shadow: 0 0 20px rgba(0, 0, 0, 0.1);
-        }
-        .display {
             width: 100%;
-            height: 60px;
+            text-align: center;
+        }
+        main {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            margin-top: 20px;
+        }
+        #graph-container {
+            width: 80%;
+            max-width: 800px;
+            margin: 20px;
+        }
+        canvas {
+            max-width: 100%;
+            height: auto;
+        }
+        .controls {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
             margin-bottom: 20px;
-            text-align: right;
-            font-size: 24px;
+        }
+        .controls label {
+            margin: 10px 0 5px 0;
+        }
+        .controls input {
             padding: 10px;
-            border: 1px solid #ccc;
-            border-radius: 8px;
-            font-family: 'Courier New', Courier, monospace;
+            margin-bottom: 10px;
+            width: 200px;
         }
-        .button {
-            width: 70px;
-            height: 70px;
-            margin: 5px;
-            font-size: 24px;
-            border: 1px solid #ccc;
-            border-radius: 8px;
-            background-color: #f9f9f9;
+        .controls button {
+            padding: 10px 20px;
+            background-color: #4CAF50;
+            color: white;
+            border: none;
             cursor: pointer;
+            border-radius: 5px;
         }
-        .button:hover {
-            background-color: #e0e0e0;
-        }
-        .button.operator {
-            background-color: #ff9500;
-            color: #fff;
-        }
-        .button.operator:hover {
-            background-color: #e08700;
-        }
-        .button.equal {
-            grid-column: span 2;
-            background-color: #4caf50;
-            color: #fff;
-        }
-        .button.equal:hover {
+        .controls button:hover {
             background-color: #45a049;
         }
-        .button.clear {
-            background-color: #f44336;
-            color: #fff;
-        }
-        .button.clear:hover {
-            background-color: #d32f2f;
-        }
-        @media (max-width: 400px) {
-            .button {
-                width: 60px;
-                height: 60px;
-                font-size: 20px;
-            }
-            .display {
-                font-size: 20px;
-            }
+        p {
+            text-align: justify;
+            margin: 20px;
+            max-width: 800px;
         }
     </style>
 </head>
 <body>
-    <div class="calculator">
-        <input type="text" id="display" class="display" disabled>
-        <div id="buttons" class="buttons">
-            <button class="button" onclick="append('7')">7</button>
-            <button class="button" onclick="append('8')">8</button>
-            <button class="button" onclick="append('9')">9</button>
-            <button class="button operator" onclick="append('/')">/</button>
-            <button class="button" onclick="append('4')">4</button>
-            <button class="button" onclick="append('5')">5</button>
-            <button class="button" onclick="append('6')">6</button>
-            <button class="button operator" onclick="append('*')">*</button>
-            <button class="button" onclick="append('1')">1</button>
-            <button class="button" onclick="append('2')">2</button>
-            <button class="button" onclick="append('3')">3</button>
-            <button class="button operator" onclick="append('-')">-</button>
-            <button class="button" onclick="append('0')">0</button>
-            <button class="button" onclick="append('.')">.</button>
-            <button class="button equal" onclick="calculate()">=</button>
-            <button class="button clear" onclick="clearDisplay()">C</button>
+    <header>
+        <h1>Interactive Polynomial Function Graph</h1>
+    </header>
+    <main>
+        <p>
+            A polynomial function is a mathematical function that can be expressed in the form:<br>
+            <b>\( f(x) = a_n x^n + a_{n-1} x^{n-1} + ... + a_1 x + a_0 \)</b><br>
+            where \( n \) is a non-negative integer and \( a_n, a_{n-1}, ..., a_1, a_0 \) are constants.
+        </p>
+        <p>
+            In this example, we will explore a quadratic polynomial function:<br>
+            <b>\( f(x) = ax^2 + bx + c \)</b>
+        </p>
+        <div class="controls">
+            <label for="a">Coefficient a:</label>
+            <input type="number" id="a" value="1" step="0.1">
+            <label for="b">Coefficient b:</label>
+            <input type="number" id="b" value="-3" step="0.1">
+            <label for="c">Coefficient c:</label>
+            <input type="number" id="c" value="2" step="0.1">
+            <button onclick="updateGraph()">Update Graph</button>
         </div>
-    </div>
+        <div id="graph-container">
+            <canvas id="polynomialGraph"></canvas>
+        </div>
+        <p>
+            As \( x \) changes, the value of \( f(x) \) changes accordingly. The graph below shows how \( f(x) \) varies with \( x \) over the interval from -5 to 5. You can adjust the 
+coefficients \( a \), \( b \), and \( c \) to see how the graph changes dynamically.
+        </p>
+    </main>
 
+    <!-- Include Chart.js from a CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
     <script>
-        function append(value) {
-            document.getElementById('display').value += value;
+        // Define the polynomial function f(x) = ax^2 + bx + c
+        function polynomialFunction(x, a, b, c) {
+            return a * x * x + b * x + c;
         }
 
-        function calculate() {
-            try {
-                document.getElementById('display').value = eval(document.getElementById('display').value);
-            } catch (e) {
-                document.getElementById('display').value = 'Error';
+        // Generate data points for the graph
+        function generateDataPoints(a, b, c) {
+            const xValues = [];
+            const yValues = [];
+            const step = 0.1;
+            for (let x = -5; x <= 5; x += step) {
+                xValues.push(x);
+                yValues.push(polynomialFunction(x, a, b, c));
             }
+            return { xValues, yValues };
         }
 
-        function clearDisplay() {
-            document.getElementById('display').value = '';
+        // Create the chart
+        let polynomialGraph = null;
+
+        function createGraph(a, b, c) {
+            const { xValues, yValues } = generateDataPoints(a, b, c);
+            const ctx = document.getElementById('polynomialGraph').getContext('2d');
+            polynomialGraph = new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: xValues,
+                    datasets: [{
+                        label: `f(x) = ${a}x² + ${b}x + ${c}`,
+                        data: yValues,
+                        borderColor: 'rgba(75, 192, 192, 1)',
+                        backgroundColor: 'rgba(75, 192, 192, 0.2)',
+                        borderWidth: 2,
+                        fill: false,
+                    }]
+                },
+                options: {
+                    scales: {
+                        x: {
+                            title: {
+                                display: true,
+                                text: 'x'
+                            }
+                        },
+                        y: {
+                            title: {
+                                display: true,
+                                text: 'f(x)'
+                            }
+                        }
+                    },
+                    plugins: {
+                        legend: {
+                            position: 'top'
+                        }
+                    }
+                }
+            });
         }
+
+        // Update the graph based on input values
+        function updateGraph() {
+            const a = parseFloat(document.getElementById('a').value);
+            const b = parseFloat(document.getElementById('b').value);
+            const c = parseFloat(document.getElementById('c').value);
+            if (polynomialGraph) {
+                polynomialGraph.destroy();
+            }
+            createGraph(a, b, c);
+        }
+
+        // Initial graph creation
+        window.onload = function() {
+            updateGraph();
+        };
     </script>
 </body>
+</html>

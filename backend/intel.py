@@ -1,4 +1,4 @@
-from backend.interactive import generate_interactive
+from interactive import generate_interactive
 import ollama
 from database import get_conversation, get_preferences, update_preferences
 import json

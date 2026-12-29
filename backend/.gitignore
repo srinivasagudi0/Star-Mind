@@ -4,3 +4,4 @@ __pycache__/
 *.pyd
 generated/
 star-mind.db
+interactive_calculator.html
