@@ -1,5 +1,6 @@
 from intel import change_settings, route_request as rq
 from math_engine import generate_sympy_code, execute_code, main_math_engine
+from image_search import search_images
 
 # sill keep all test here, willlook good, be like a gpod memory 
 
@@ -52,4 +53,16 @@ def test_math_code_generation():
     for chunk in main_math_engine(prompt):
         print(chunk, end="", flush=True)
 
-test_route_request()
+def test_image_search():
+    prompt = "sunset over the mountains"
+    results = search_images(prompt)
+
+    if not results:
+        print("No images found.")
+        return
+
+    print("Image:", results["image"])
+    print("Source:", results["source"])
+    print("Title:", results["title"])
+
+test_image_search()

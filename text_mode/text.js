@@ -122,6 +122,36 @@ input.addEventListener("keydown", event => {
 });
 
 function renderMessage(element, role, content) {
+    if (role !== "User" && content.startsWith("WEB_IMAGE:")) {
+        try {
+            const data = JSON.parse(content.slice(10));
+
+            element.textContent = `${role}: `;
+
+            const image = document.createElement("img");
+            image.src = data.image;
+            image.alt = data.title;
+            image.style.width = "450px";
+            image.style.maxWidth = "100%";
+            image.style.borderRadius = "12px";
+            image.style.display = "block";
+
+            const source = document.createElement("a");
+            source.href = data.source;
+            source.textContent = "View original source";
+            source.target = "_blank";
+            source.rel = "noopener noreferrer";
+
+            element.appendChild(image);
+            element.appendChild(source);
+
+        } catch {
+            element.textContent = "Retrieving image...";
+        }
+
+        return;
+    }
+
     const match = content.match(
         /^!\[Generated Image\]\(http:\/\/127\.0\.0\.1:5001\/generated\/([a-f0-9]{32}\.png)\)$/
     );

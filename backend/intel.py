@@ -3,6 +3,7 @@ from database import get_conversation, get_preferences, update_preferences
 import json
 from math_engine import is_math_request, main_math_engine
 from image_generator import create_image
+from image_search import search_images
 
 def check_health():
     # Check if the Ollama API is reachable and the model is available
@@ -212,7 +213,9 @@ IMAGE_GENERATE
         "CODING",
         "MATH",
         "SETTINGS",
-        "IMAGE"
+        "IMAGE",
+        "IMAGE_SEARCH",
+        "IMAGE_GENERATE"
     }
 
     if intent not in valid_intents:
@@ -232,6 +235,7 @@ def detect_models(model):
         if any(m.model == model or m.model == model + ":latest"
                for m in models):
             return True
+
         else:
             print(f"Preferred model '{model}' not found. Available models: {models}")
             return False
@@ -239,15 +243,61 @@ def detect_models(model):
         print(f"Model detection failed: {e}")
         return False
 
+def should_override(prompt, previous_prompt):
+    response = ollama.chat(
+        model="qwen2.5",
+        messages=[
+            {
+                "role": "system",
+                "content": """
+Determine whether the current request repeats
+the previous image request or asks to generate
+that image instead of searching.
+
+Return only YES or NO.
+"""
+            },
+            {
+                "role": "user",
+                "content": (
+                    f"Previous: {previous_prompt}\n"
+                    f"Current: {prompt}"
+                )
+            }
+        ],
+        options={"temperature": 0, "num_predict": 5}
+    )
+
+    return response["message"]["content"].strip().upper() == "YES"
+
 def intelligence(prompt, conversation_id):
+    history = get_conversation(conversation_id)["messages"]
+
     if is_math_request(prompt):
         intent = "math"
     else:
         intent = route_request(prompt).lower()
 
+    if history:
+        last = history[-1]
+
+        if last["assistant_response"].startswith("WEB_IMAGE:"):
+            if should_override(prompt, last["user_message"]):
+                if intent != "image_generate":
+                    prompt = last["user_message"]
+
+                intent = "image_generate"
+
     if intent == "image_search":
-        pass
-    if intent == "image_generate": 
+        result = search_images(prompt)
+
+        if result:
+            yield "WEB_IMAGE:" + json.dumps(result)
+        else:
+            yield "No suitable images found."
+
+        return
+    elif intent == "image_generate":
         filename = create_image(prompt)
         yield f"![Generated Image](http://127.0.0.1:5001/generated/{filename})"
         return 
@@ -268,8 +318,6 @@ def intelligence(prompt, conversation_id):
 
     else: 
         preferences = get_preferences()
-        history = get_conversation(conversation_id)["messages"]
-
         messages = [
             {
                 "role": "system",
