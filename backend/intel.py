@@ -1,3 +1,4 @@
+from backend.interactive import generate_interactive
 import ollama
 from database import get_conversation, get_preferences, update_preferences
 import json
@@ -244,12 +245,20 @@ Result: {"intent":"unchanged","prompt":"thanks"}
 def intelligence(prompt, conversation_id):
     history = get_conversation(conversation_id)["messages"]
 
+    routing = route_request(prompt)
+    intent = routing.get("intent").lower()
+    interactive_needed = routing.get("interactive_needed", False)
+
+    if interactive_needed:
+        html = generate_interactive(prompt)
+        yield "INTERACTIVE:" + json.dumps({"html": html}) 
+        return 
+    
     if is_math_request(prompt):
         intent = "math"
-    else:
-        intent = route_request(prompt).lower()
 
     if history:
+        ## satndard test for image context, PLS DONT CHANGE NOTHING TO DO WITH INTENT
         last = history[-1]
 
         if last["assistant_response"].startswith("WEB_IMAGE:"):
