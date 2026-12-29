@@ -250,8 +250,8 @@ def intelligence(prompt, conversation_id):
     interactive_needed = routing.get("interactive_needed", False)
 
     if interactive_needed:
-        html = generate_interactive(prompt)
-        yield "INTERACTIVE:" + json.dumps({"html": html}) 
+        result = generate_interactive(prompt)
+        yield "INTERACTIVE:" + json.dumps(result) 
         return 
     
     if is_math_request(prompt):

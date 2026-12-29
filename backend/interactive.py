@@ -3,7 +3,7 @@ import ollama
 
 def generate_interactive(prompt):
     response = ollama.chat(
-        model="qwen2.5",
+        model="qwen2.5-coder:32b",
         messages=[
             {
                 "role": "system",

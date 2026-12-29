@@ -133,6 +133,11 @@ function renderMessage(element, role, content) {
             const data = JSON.parse(content.slice("INTERACTIVE:".length));
             element.textContent = `${role}: `;
             element.appendChild(renderInteractive(data.html));
+            const explantion = document.createElement("div");
+
+            explantion.innerHTML = formatResponse(data.explanation);
+            explantion.style.marginTop = "16px";
+            element.appendChild(explantion);
         } catch {
             element.textContent = "Generating an interactive to help you...";
         }
