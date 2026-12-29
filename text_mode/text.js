@@ -104,6 +104,9 @@ async function sendMessage() {
         answer += decoder.decode();
         renderMessage(assistantMessage, assistantName, answer);
         renderMath(assistantMessage);
+        console.log("RAW:", JSON.stringify(answer));
+        console.log("HTML:", assistantMessage.innerHTML);
+        console.log("KaTeX:", typeof renderMathInElement);
 
     } catch (error) {
         displayMessage("Error", error.message);
