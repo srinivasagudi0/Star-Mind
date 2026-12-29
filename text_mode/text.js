@@ -128,15 +128,15 @@ input.addEventListener("keydown", event => {
 });
 
 function renderMessage(element, role, content) {
-    if (role !== "USER" && role !== "Error" && content.startsWith("INTERACTIVE:")) {
+    if (role !== "User" && role !== "Error" && content.startsWith("INTERACTIVE:")) {
         try {
             const data = JSON.parse(content.slice("INTERACTIVE:".length));
             element.textContent = `${role}: `;
-            element.appendChild(data.html);
             element.appendChild(renderInteractive(data.html));
         } catch {
             element.textContent = "Generating an interactive to help you...";
         }
+        return;
     }
     if (role !== "User" && content.startsWith("WEB_IMAGE:")) {
         try {
@@ -281,16 +281,20 @@ function renderInteractive(html) {
     iframe.style.borderRadius = "12px";
 
     const policy = `
-        <meta http-equiv="Content-Security-Policy"
-        content="default-src 'none';
-        script-src 'unsafe-inline';
-        style-src 'unsafe-inline';
-        img-src data: blob:;
-        connect-src 'none';
-        form-action 'none';
-        base-uri 'none';">
-    `;  // basically disables all external connections and only allows inline scripts and styles
-
+    <meta http-equiv="Content-Security-Policy"
+        content="
+            default-src 'none';
+            script-src 'unsafe-inline' https://cdn.jsdelivr.net;
+            style-src 'unsafe-inline' https://cdn.jsdelivr.net;
+            img-src data: blob:;
+            font-src https://cdn.jsdelivr.net data:;
+            connect-src 'none';
+            form-action 'none';
+            base-uri 'none';
+            object-src 'none';
+            frame-src 'none';
+        ">
+    `;
     iframe.srcdoc = policy + html;
     return iframe;
 }

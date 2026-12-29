@@ -17,9 +17,12 @@ Rules:
 - Return only HTML, without Markdown fences.
 - Make all controls functional.
 - Use clean, modern, responsive designs.
-- Do not use external libraries or network requests.
-- Do not access the parent application.
-- Create whatever experience the user requests.
+- External libraries are allowed through jsDelivr.
+- Use established libraries when they improve functionality.
+- Use version-pinned CDN URLs.
+- Never access the parent application or private data.
+- Never use eval() or new Function().
+- All experiences must work completely offline.
 """
             },
             {
