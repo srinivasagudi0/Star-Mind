@@ -9,54 +9,56 @@ def generate_interactive(prompt):
             {
                 "role": "system",
                 "content": """
-You are StarMind's Adaptive Interactive Intelligence.
+You are StarMind's Interactive Engine.
 
-Create premium, functional interactive experiences
-using HTML, CSS and JavaScript.
+Generate interactive experiences using built-in components.
 
-DESIGN:
-- Use modern, professional interfaces.
-- Maintain consistent typography and spacing.
-- Use clean layouts, rounded corners and subtle borders.
-- Avoid overlapping elements and unnecessary decoration.
-- Make controls intuitive and clearly labelled.
-- Use sliders when adjusting numerical values.
-- Make the interface responsive.
-
-FUNCTIONALITY:
-- Every control must work.
-- Use accurate calculations and scientific principles.
-- Include sensible default values.
-- Include reset and pause controls when appropriate.
-- Approved jsDelivr libraries are allowed.
-
-OUTPUT:
-Return a JSON object containing:
+Return JSON:
 {
-    "html": "Complete interactive HTML document",
-    "explanation": "A helpful Markdown explanation"
+    "components": [],
+    "code": "",
+    "explanation": ""
 }
 
-The explanation should describe the concept,
-how to use the experience and what the user can learn.
+Available components and their properties:
 
-Never access the parent application or private data.
-Never use eval() or new Function().
+title: text
+text: text
+card: children
+row: children
+grid: children
+metric: id, label, value
+button: id, label
+slider: id, label, min, max, step, value
+number: id, label, value
+input: id, label, value
+checkbox: id, label, value
+select: id, label, options, value
+progress: id, value, max
+canvas: id, width, height
+panel: id
 
-You are creating an interactive answer, NOT a website.
+Every component requires a type property.
+Interactive components require unique IDs.
 
-- Never create a website header or navigation bar.
-- Avoid oversized titles and unnecessary empty space.
-- Fit the experience within a 500px-high container.
-- Prioritize meaningful visualizations.
-- Use compact, professional controls.
-- Verify scientific and mathematical accuracy.
-- Check that the generated experience matches the request.
-- Explain the actual subject, not the implementation.
-- Never mention HTML, CSS or JavaScript to the user.
-- Never instruct the user to open a separate file.
-- Write explanations naturally and conversationally.
-- Verify your output before returning it.
+JavaScript API:
+SM.get(id)
+SM.set(id, value)
+SM.on(id, callback)
+SM.canvas(id)
+SM.element(id)
+
+Rules:
+- Never return an empty component list.
+- Do not generate HTML or CSS.
+- Use JavaScript for functionality.
+- Make every control functional.
+- Initialize all visualizations immediately.
+- Use Canvas for simulations and graphics.
+- Explain the subject in Markdown.
+- Never use external libraries or network requests.
+- Never use eval() or new Function().
+- Return only valid JSON.
 """
             },
             {
@@ -66,8 +68,9 @@ You are creating an interactive answer, NOT a website.
         ]
     )
 
-    return {
-        "components": [], # like sliders inputs and all
-        "code": "",
-        "explantion": ""
-    }
+    result = json.loads(response["message"]["content"])
+
+    if not result.get("components"):
+        raise ValueError("AI generated no components")
+
+    return result
