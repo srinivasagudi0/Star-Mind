@@ -175,6 +175,7 @@ function displayMessage(role, content) {
     message.className = role;
     renderMessage(message, role, content);
     output.appendChild(message);
+    renderMath(message);
     return message;
 }
 
@@ -209,3 +210,15 @@ loadAssistantName()
         chats.replaceChildren();
         displayMessage("Error", `Could not connect to Star Mind (${error.message}). Start the backend on port 5001.`);
     });
+
+function renderMath(element) {
+    renderMathInElement(element, {
+        delimiters: [
+            {left: "$$", right: "$$", display: true},
+            {left: "\\[", right: "\\]", display: true},
+            {left: "\\(", right: "\\)", display: false},
+            {left: "$", right: "$", display: false}
+        ],
+        throwOnError: false
+    });
+}
