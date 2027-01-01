@@ -210,12 +210,23 @@ function renderComponents(spec) {
     iframe.referrerPolicy = "no-referrer";
 
     iframe.style.width = "100%";
-    iframe.style.height = "550px";
+    iframe.style.height = "200px";
     iframe.style.border = "none";
     iframe.style.borderRadius = "12px";
 
     const payload = JSON.stringify(spec)
         .replace(/</g, "\\u003c");
+
+    window.addEventListener("message", event => {
+        if (event.source !== iframe.contentWindow) return;
+
+        if (event.data?.type === "SM_RESIZE") {
+            const height = Number(event.data.height);
+            if (NUmber.isFinite(height)) {
+                iframe.style.height = Math.min(2000, Math.max(100, height)) + "px";
+            }
+        }
+    })
 
     iframe.srcdoc = `
         <!DOCTYPE html>
@@ -360,6 +371,18 @@ function renderComponents(spec) {
 
             <script>
                 (${startComponents.toString()})(${payload});
+
+                function updateHeight() {
+                    window.parent.postMessage({
+                        type: "SM_RESIZE",
+                        height: document.body.scrollHeight
+                    }, "*");
+                }
+
+                const observer = new ResizeObserver(updateHeight);
+                observer.observe(document.body);
+
+                updateHeight();
             </script>
         </body>
         </html>
