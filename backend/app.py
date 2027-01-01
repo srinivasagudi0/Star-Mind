@@ -8,6 +8,13 @@ import json
 from intel import intelligence
 
 app = Flask(__name__)
+app.config["SEND_FILE_MAX_AGE_DEFAULT"] = 0
+
+@app.after_request
+def disable_cache(response):
+    response.headers["Cache-Control"] = "no-store"
+    return response
+
 # Port 5000 is commonly occupied by macOS AirPlay Receiver. Keep the local
 # development API on 5001 so the frontend can reach Flask reliably.
 CORS(app, origins="*")
