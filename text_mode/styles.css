@@ -96,13 +96,19 @@ body > button:first-child {
 #output {
     grid-column: 2;
     grid-row: 3;
-
+    width: 100%;
+    max-width: 1000px;
+    margin: 0 auto;
     display: flex;
     flex-direction: column;
     gap: 18px;
     font-family: 'Courier New', Courier, monospace;
     padding: 25px;
     overflow-y: auto;
+    padding: 24px;
+    box-sizing: border-box;
+    font-size: 16px;
+    line-height: 1.6;
 }
 
 /* User message */
@@ -178,4 +184,16 @@ body > button:first-child {
 ::-webkit-scrollbar-thumb {
     background: #ffffff30;
     border-radius: 10px;
+}
+
+#output > div {
+    margin-bottom: 24px;
+}
+
+#ouput p {
+    margin: 12px 0;
+}
+
+#output canvas {
+    max-width: 100%;
 }
