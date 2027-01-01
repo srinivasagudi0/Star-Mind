@@ -88,7 +88,7 @@ import json
 
 def route_request(request, history=None):
     context = ""
-    for entry in (history or [])[-3]:
+    for entry in (history or [])[-3:]:
         context += f"User: {entry['user_message']}\n"
     response = ollama.chat(
         model="qwen2.5",
@@ -135,7 +135,7 @@ Return JSON only:
             },
             {
                 "role": "user",
-                "content": request
+                "content": f"History:\n{context}\n\nCurrent request:\n{request}"
             }
         ]
     )
@@ -325,18 +325,32 @@ def intelligence(prompt, conversation_id):
         return
     elif intent == "desktop-control":
         return
-    else: 
+    else:
         preferences = get_preferences()
+
+        rules = rf"""
+                You are {preferences['assistant_name']}, an intelligent AI assistant.
+
+                User: {preferences['username']}
+                Personality: {preferences['assistant_personality']}
+
+                Rules:
+                - Understand the user's actual request.
+                - Answer accurately, naturally and directly.
+                - Keep simple answers short.
+                - Explain complex subjects clearly.
+                - Avoid unnecessary emojis and greetings.
+                - Do not force personalization into answers.
+                - Do not mention Star Mind unless relevant.
+                - Use Markdown for formatting.
+                - Use \( ... \) for inline mathematics.
+                - Use \[ ... \] for display mathematics.
+                - Never use math code blocks.
+                - Never invent information.
+            """
+
         messages = [
-            {
-                "role": "system",
-                "content": (
-                    f"You are {preferences['assistant_name']}. "
-                    f"Your personality is "
-                    f"{preferences['assistant_personality']}. "
-                    f"The user's name is {preferences['username']}."
-                )
-            }
+            {"role": "system", "content": rules}
         ]
 
         for entry in history:
@@ -347,7 +361,7 @@ def intelligence(prompt, conversation_id):
 
             messages.append({
                 "role": "assistant",
-                "content": entry["assistant_response"] + " (Please be right and take time if needed)"
+                "content": entry["assistant_response"]
             })
 
         messages.append({
@@ -356,7 +370,7 @@ def intelligence(prompt, conversation_id):
         })
 
         response = ollama.chat(
-            model= "gpt-oss:20b",
+            model="gpt-oss:20b",
             messages=messages,
             stream=True
         )
