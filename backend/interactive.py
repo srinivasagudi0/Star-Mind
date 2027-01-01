@@ -48,6 +48,19 @@ SM.on(id, callback)
 SM.canvas(id)
 SM.element(id)
 
+LAYOUT RULES:
+- Keep the interface compact and organized.
+- Use grids for multiple controls.
+- Place related sliders together.
+- Use short, descriptive control labels.
+- Put detailed explanations in the explanation field.
+- Component text must contain plain text only.
+- Never put Markdown or LaTeX inside component text.
+- Use a canvas size of 800 by 400 for standard graphs.
+- Include visible grid lines, axes and axis labels.
+- Use contrasting colors for graphs and axes.
+- Include a reset button when appropriate.
+
 Rules:
 - Never return an empty component list.
 - Do not generate HTML or CSS.

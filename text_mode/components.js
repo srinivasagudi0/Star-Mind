@@ -332,7 +332,9 @@ function renderComponents(spec) {
                 .sm-canvas {
                     display: block;
                     width: 100%;
+                    max-width: 800px;
                     height: auto;
+                    margin: 12px 0;
                     background: #101010;
                     border-radius: 12px;
                 }
