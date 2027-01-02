@@ -222,14 +222,14 @@ function renderComponents(spec) {
 
         if (event.data?.type === "SM_RESIZE") {
             const height = Number(event.data.height);
-            if (NUmber.isFinite(height)) {
+            if (Number.isFinite(height)) {
                 iframe.style.height = Math.min(2000, Math.max(100, height)) + "px";
             }
         }
     })
 
     iframe.srcdoc = `
-        <!DOCTYPE html>
+        <!DOCTYPE html> 
         <html>
         <head>
             <meta charset="UTF-8">
@@ -343,8 +343,8 @@ function renderComponents(spec) {
                 .sm-canvas {
                     display: block;
                     width: 100%;
-                    max-width: 800px;
-                    height: auto;
+                    max-width: 320px;
+                    object-fit: contain;
                     margin: 12px 0;
                     background: #101010;
                     border-radius: 12px;
@@ -373,14 +373,19 @@ function renderComponents(spec) {
                 (${startComponents.toString()})(${payload});
 
                 function updateHeight() {
+                    const root = document.getElementById("root");
+                    const height = Math.ceil(
+                        root.getBoundingClientRect().height
+                    ) + 40;
+
                     window.parent.postMessage({
                         type: "SM_RESIZE",
-                        height: document.body.scrollHeight
+                        height: height
                     }, "*");
                 }
 
                 const observer = new ResizeObserver(updateHeight);
-                observer.observe(document.body);
+                observer.observe(document.getElementById("root"));
 
                 updateHeight();
             </script>
