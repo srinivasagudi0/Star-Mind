@@ -48,6 +48,15 @@ SM.on(id, callback)
 SM.canvas(id)
 SM.element(id)
 
+SM.on passes the current value as the first argument for inputs, sliders,
+checkboxes, and selects. Button callbacks receive the click event. SM.set
+also updates slider readouts and triggers the control's normal input/change
+callback.
+
+SM.canvas(id) returns the canvas element. To draw, use:
+const canvas = SM.canvas("graph");
+const ctx = canvas.getContext("2d");
+
 LAYOUT RULES:
 - Keep the interface compact and organized.
 - Use grids for multiple controls.
@@ -68,6 +77,7 @@ Rules:
 - Make every control functional.
 - Initialize all visualizations immediately.
 - Use Canvas for simulations and graphics.
+- Always call getContext("2d") before using canvas drawing methods such as clearRect, beginPath, or lineTo.
 - Explain the subject in Markdown.
 - Never use external libraries or network requests.
 - Never use eval() or new Function().

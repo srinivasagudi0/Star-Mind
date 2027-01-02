@@ -3,6 +3,42 @@ function startComponents(spec) {
     const root = document.getElementById("root");
     const elements = new Map();
     const readouts = new Map();
+    const canvasViews = new Map();
+    let errorElement = null;
+
+    function reportError(error) {
+        const message = error?.message || String(error);
+        const errorText = `Interactive error: ${message}`;
+
+        if (errorElement?.textContent === errorText) return;
+
+        if (!errorElement) {
+            errorElement = document.createElement("div");
+            errorElement.className = "sm-error";
+            root.appendChild(errorElement);
+        }
+
+        errorElement.textContent = errorText;
+        console.error("Star Mind interactive error:", error);
+    }
+
+    function getValue(el) {
+        if (el.type === "checkbox") return el.checked;
+
+        if (el.type === "number" || el.type === "range") {
+            return el.valueAsNumber;
+        }
+
+        if ("value" in el) return el.value;
+
+        return el.textContent;
+    }
+
+    function getEventName(el) {
+        if (el.tagName === "BUTTON") return "click";
+        if (el.tagName === "SELECT") return "change";
+        return "input";
+    }
 
     function createComponent(c) {
         let el = document.createElement("div");
@@ -42,6 +78,7 @@ function startComponents(spec) {
 
             case "button":
                 el = document.createElement("button");
+                el.type = "button";
                 el.className = "sm-button";
                 el.textContent = c.label || "Button";
                 break;
@@ -126,6 +163,10 @@ function startComponents(spec) {
 
             case "panel":
                 el.className = "sm-panel";
+
+                for (const child of c.children || []) {
+                    el.appendChild(createComponent(child));
+                }
                 break;
 
             default:
@@ -145,17 +186,17 @@ function startComponents(spec) {
         get(id) {
             const el = elements.get(id);
 
-            if (el.type === "checkbox") return el.checked;
+            if (!el) throw new Error(`Unknown component id: ${id}`);
 
-            if (el.type === "number" || el.type === "range") {
-                return el.valueAsNumber;
-            }
-
-            return el.value;
+            return getValue(el);
         },
 
         set(id, value) {
             const el = elements.get(id);
+
+            if (!el) throw new Error(`Unknown component id: ${id}`);
+
+            const oldValue = getValue(el);
 
             if (el.type === "checkbox") {
                 el.checked = Boolean(value);
@@ -168,30 +209,69 @@ function startComponents(spec) {
             if (readouts.has(id)) {
                 readouts.get(id).textContent = el.value;
             }
+
+            if ((el instanceof HTMLInputElement || el instanceof HTMLSelectElement) &&
+                oldValue !== getValue(el)) {
+                el.dispatchEvent(new Event(getEventName(el)));
+            }
         },
 
         on(id, callback) {
             const el = elements.get(id);
 
-            const event = el.tagName === "BUTTON"
-                ? "click"
-                : el.tagName === "SELECT"
-                    ? "change"
-                    : "input";
+            if (!el) throw new Error(`Unknown component id: ${id}`);
 
-            el.addEventListener(event, callback);
+            const event = getEventName(el);
+
+            el.addEventListener(event, eventObject => {
+                callback(el.tagName === "BUTTON" ? eventObject : getValue(el), eventObject);
+            });
         },
 
         canvas(id) {
-            return elements.get(id);
+            const canvas = elements.get(id);
+
+            if (!canvas) throw new Error(`Unknown canvas id: ${id}`);
+
+            if (!canvasViews.has(canvas)) {
+                const context = canvas.getContext("2d");
+                const view = new Proxy(canvas, {
+                    get(target, property) {
+                        if (property in target) {
+                            const value = target[property];
+                            return typeof value === "function"
+                                ? value.bind(target)
+                                : value;
+                        }
+
+                        const value = context[property];
+                        return typeof value === "function"
+                            ? value.bind(context)
+                            : value;
+                    },
+
+                    set(target, property, value) {
+                        if (property in target) target[property] = value;
+                        else context[property] = value;
+                        return true;
+                    }
+                });
+
+                canvasViews.set(canvas, view);
+            }
+
+            return canvasViews.get(canvas);
         }
     };
 
+    window.reportSMError = reportError;
+
     window.addEventListener("error", event => {
-        const error = document.createElement("div");
-        error.className = "sm-error";
-        error.textContent = event.message;
-        root.appendChild(error);
+        reportError(event.error || event.message);
+    });
+
+    window.addEventListener("unhandledrejection", event => {
+        reportError(event.reason);
     });
 
     for (const component of spec.components) {
@@ -199,34 +279,53 @@ function startComponents(spec) {
     }
 
     const script = document.createElement("script");
-    script.textContent = spec.code || "";
+    script.textContent = `try {
+${spec.code || ""}
+} catch (error) {
+    window.reportSMError(error);
+}`;
     document.body.appendChild(script);
 }
+
+const interactiveFrames = new Map();
+
+window.addEventListener("message", event => {
+    for (const [iframe] of interactiveFrames) {
+        if (!iframe.isConnected) {
+            interactiveFrames.delete(iframe);
+            continue;
+        }
+
+        if (event.source !== iframe.contentWindow) continue;
+
+        if (event.data?.type === "SM_RESIZE") {
+            const height = Number(event.data.height);
+
+            if (Number.isFinite(height)) {
+                iframe.style.height = Math.max(1, Math.ceil(height)) + "px";
+            }
+        }
+    }
+});
 
 function renderComponents(spec) {
     const iframe = document.createElement("iframe");
 
     iframe.setAttribute("sandbox", "allow-scripts");
+    iframe.setAttribute("scrolling", "no");
     iframe.referrerPolicy = "no-referrer";
 
     iframe.style.width = "100%";
-    iframe.style.height = "200px";
+    iframe.style.height = "1px";
     iframe.style.border = "none";
     iframe.style.borderRadius = "12px";
+    iframe.style.display = "block";
+    iframe.style.overflow = "hidden";
 
     const payload = JSON.stringify(spec)
         .replace(/</g, "\\u003c");
 
-    window.addEventListener("message", event => {
-        if (event.source !== iframe.contentWindow) return;
-
-        if (event.data?.type === "SM_RESIZE") {
-            const height = Number(event.data.height);
-            if (Number.isFinite(height)) {
-                iframe.style.height = Math.min(2000, Math.max(100, height)) + "px";
-            }
-        }
-    })
+    interactiveFrames.set(iframe, true);
 
     iframe.srcdoc = `
         <!DOCTYPE html> 
@@ -252,60 +351,65 @@ function renderComponents(spec) {
 
                 body {
                     margin: 0;
-                    padding: 16px;
-                    background: #171717;
-                    color: #eeeeee;
-                    font: 15px -apple-system, sans-serif;
-                    line-height: 1.5;
+                    padding: 12px;
+                    overflow: hidden;
+                    background: #131625;
+                    color: #f3f4f8;
+                    font: 14px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+                    line-height: 1.45;
                 }
 
                 #root {
                     display: flex;
                     flex-direction: column;
-                    gap: 14px;
+                    gap: 10px;
+                    min-width: 0;
                 }
 
                 .sm-card {
-                    background: #202020;
-                    border: 1px solid #353535;
-                    border-radius: 12px;
-                    padding: 16px;
+                    background: #1d2235;
+                    border: 1px solid #323954;
+                    border-radius: 10px;
+                    padding: 12px;
                 }
 
                 .sm-title {
-                    font-size: 22px;
-                    font-weight: 600;
+                    color: #ffffff;
+                    font-size: 19px;
+                    font-weight: 700;
                 }
 
                 .sm-text, .sm-label {
-                    color: #bcbcbc;
+                    color: #aeb6d2;
                 }
 
                 .sm-row {
                     display: flex;
-                    align-items: center;
-                    gap: 12px;
+                    align-items: flex-end;
+                    gap: 10px;
                     flex-wrap: wrap;
                 }
 
                 .sm-grid {
                     display: grid;
                     grid-template-columns:
-                        repeat(auto-fit, minmax(140px, 1fr));
-                    gap: 12px;
+                        repeat(auto-fit, minmax(170px, 1fr));
+                    gap: 10px;
                 }
 
                 .sm-metric {
-                    font-size: 28px;
-                    font-weight: 600;
+                    color: #ffffff;
+                    font-size: 25px;
+                    font-weight: 700;
+                    overflow-wrap: anywhere;
                 }
 
                 .sm-button {
-                    background: #eeeeee;
-                    color: #171717;
+                    background: #8e7dff;
+                    color: #111322;
                     border: 0;
-                    padding: 10px 20px;
-                    border-radius: 20px;
+                    padding: 9px 16px;
+                    border-radius: 8px;
                     cursor: pointer;
                     font-weight: 600;
                 }
@@ -317,15 +421,17 @@ function renderComponents(spec) {
                 .sm-control {
                     display: flex;
                     flex-direction: column;
-                    gap: 8px;
+                    gap: 6px;
+                    min-width: 0;
                 }
 
                 .sm-input {
-                    background: #252525;
-                    color: #eeeeee;
-                    border: 1px solid #444;
-                    border-radius: 10px;
-                    padding: 10px;
+                    width: 100%;
+                    background: #171b2b;
+                    color: #f3f4f8;
+                    border: 1px solid #3b4463;
+                    border-radius: 8px;
+                    padding: 8px 10px;
                     min-width: 0;
                     max-width: 100%;
                 }
@@ -337,28 +443,32 @@ function renderComponents(spec) {
 
                 .sm-slider {
                     width: 100%;
-                    accent-color: #a49bff;
+                    padding: 0;
+                    accent-color: #a99cff;
                 }
 
                 .sm-canvas {
                     display: block;
-                    width: 100%;
+                    width: min(100%, 800px);
                     height: auto;
-                    max-height: 360px;
-                    object-fit: contain;
-                    margin: 12px auto;
-                    background: #101010;
-                    border-radius: 12px;
+                    margin: 2px auto;
+                    background: #0d1120;
+                    border: 1px solid #303957;
+                    border-radius: 10px;
                 }
 
                 progress {
                     width: 100%;
-                    accent-color: #a49bff;
+                    accent-color: #a99cff;
                 }
 
                 .sm-error {
-                    color: #ff8080;
-                    padding: 12px;
+                    color: #ffb4b4;
+                    background: #3a202a;
+                    border: 1px solid #6d3441;
+                    border-radius: 8px;
+                    padding: 9px 10px;
+                    overflow-wrap: anywhere;
                 }
 
                 .sm-panel {
@@ -374,10 +484,7 @@ function renderComponents(spec) {
                 (${startComponents.toString()})(${payload});
 
                 function updateHeight() {
-                    const root = document.getElementById("root");
-                    const height = Math.ceil(
-                        root.getBoundingClientRect().height
-                    ) + 40;
+                    const height = Math.ceil(document.body.scrollHeight);
 
                     window.parent.postMessage({
                         type: "SM_RESIZE",
@@ -385,8 +492,10 @@ function renderComponents(spec) {
                     }, "*");
                 }
 
-                const observer = new ResizeObserver(updateHeight);
-                observer.observe(document.getElementById("root"));
+                if (window.ResizeObserver) {
+                    const observer = new ResizeObserver(updateHeight);
+                    observer.observe(document.getElementById("root"));
+                }
 
                 updateHeight();
             </script>

@@ -104,9 +104,6 @@ async function sendMessage() {
         answer += decoder.decode();
         renderMessage(assistantMessage, assistantName, answer);
         renderMath(assistantMessage);
-        console.log("RAW:", JSON.stringify(answer));
-        console.log("HTML:", assistantMessage.innerHTML);
-        console.log("KaTeX:", typeof renderMathInElement);
 
     } catch (error) {
         displayMessage("Error", error.message);
@@ -131,13 +128,18 @@ function renderMessage(element, role, content) {
     if (role !== "User" && role !== "Error" && content.startsWith("INTERACTIVE:")) {
         try {
             const data = JSON.parse(content.slice("INTERACTIVE:".length));
+            const interactiveContent = JSON.stringify(data);
+
+            if (element._interactiveContent === interactiveContent) return;
+            element._interactiveContent = interactiveContent;
+
             element.textContent = `${role}: `;
             element.appendChild(renderComponents(data));
-            const explantion = document.createElement("div");
+            const explanation = document.createElement("div");
 
-            explantion.innerHTML = formatResponse(data.explanation || "");
-            explantion.style.marginTop = "16px";
-            element.appendChild(explantion);
+            explanation.innerHTML = formatResponse(data.explanation || "");
+            explanation.style.marginTop = "12px";
+            element.appendChild(explanation);
         } catch (error) {
             console.error(error)
             element.textContent = "Generating an interactive to help you...";
@@ -201,7 +203,7 @@ function renderMessage(element, role, content) {
 
 function displayMessage(role, content) {
     const message = document.createElement("div");
-    message.className = role === "USER" || role === "Error" ? role : "assistant";
+    message.className = role === "User" || role === "Error" ? role : "Assistant";
     renderMessage(message, role, content);
     output.appendChild(message);
     renderMath(message);
