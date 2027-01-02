@@ -201,7 +201,7 @@ function renderMessage(element, role, content) {
 
 function displayMessage(role, content) {
     const message = document.createElement("div");
-    message.className = role;
+    message.className = role === "USER" || role === "Error" ? role : "assistant";
     renderMessage(message, role, content);
     output.appendChild(message);
     renderMath(message);
